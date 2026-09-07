@@ -34,7 +34,10 @@ public import LeanRidgelet.ToMathlib.LpIntegrableDense
 public import LeanRidgelet.ToMathlib.LpUnimodular
 public import LeanRidgelet.ToMathlib.PolarCoordinates
 public import LeanRidgelet.ToMathlib.PolynomialGrowth
+public import LeanRidgelet.ToMathlib.PositiveDefiniteOperator
 public import LeanRidgelet.ToMathlib.ProdShear
+public import LeanRidgelet.ToMathlib.QuadraticChirp
+public import LeanRidgelet.ToMathlib.QuadraticLevelShift
 public import LeanRidgelet.ToMathlib.QuasiInvariantIntegral
 public import LeanRidgelet.ToMathlib.RadonTransform
 public import LeanRidgelet.ToMathlib.RelativelyInvariantDensity

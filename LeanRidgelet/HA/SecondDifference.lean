@@ -32,8 +32,7 @@ bounded, compactly supported, continuous, and of positive integral -- the integr
 double zero cancelling the double pole and leaving a nonzero constant behind.
 
 A second difference is a finite combination of translations, which is the practical point.  Moving
-it
-across an integral needs only linearity and translation invariance of the measure, never an
+it across an integral needs only linearity and translation invariance of the measure, never an
 integration by parts and never a distributional pairing.
 
 ## Main results

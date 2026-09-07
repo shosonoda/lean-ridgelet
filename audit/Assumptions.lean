@@ -34,11 +34,13 @@ private def permittedAxioms : NameSet :=
   ((({} : NameSet).insert ``propext).insert ``Quot.sound).insert ``Classical.choice
 
 /-- Named statements whose proofs remain to be formalized. The L1 theory is complete: since
-2026-08-05 it contains no placeholder. The HA theory is complete as well: since 2026-08-15 it
-contains no placeholder either, Folland Lemma 6.29 having been the last one, so regular-section
-density, the operator-theoretic remainder of 6.28, Theorem 6.39, Lemma 6.30's inducing-fiber
-correspondence, the one-dimensional fiber classification, and the Mathlib-general Fourier-character
-form of Theorem 4.44 are all unconditional.
+2026-08-05 it contains no placeholder. The HA theory's Mackey route is complete as well: since
+2026-08-15 it contains no placeholder, Folland Lemma 6.29 having been the last one, so
+regular-section density, the operator-theoretic remainder of 6.28, Theorem 6.39, Lemma 6.30's
+inducing-fiber correspondence, the one-dimensional fiber classification, and the Mathlib-general
+Fourier-character form of Theorem 4.44 are all unconditional. The one entry below is from the
+Appendix D route of the Section 7 quadratic example, opened after that date: the admissibility
+constant of a pair of quadratic features, whose content is the geometric weight for quadrics.
 
 Built by folding `NameSet.insert` over a flat list so that adding or removing an entry is a
 single-line edit with no parenthesis bookkeeping. -/

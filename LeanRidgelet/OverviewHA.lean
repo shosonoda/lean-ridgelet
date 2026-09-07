@@ -92,8 +92,8 @@ what remains there is its instantiation at concrete features. The Mackey route s
 input needed for Appendix E, and the Folland-6.29 measurable-lift step above completes it, so no
 proof root remains there.
 
-Appendix D is the one place where the formalization has to depart from the article, and the two
-remaining proof roots of the whole track are there. Its Hilbert--Schmidt criterion is proved in
+Appendix D is the one place where the formalization has to depart from the article, and the last
+remaining proof root of the whole track is there. Its Hilbert--Schmidt criterion is proved in
 general form — a square-integrable kernel gives a bounded operator on `L²` — and instantiated for
 the quadratic feature both for the feature itself (condition T2) and for the composite kernel alone
 (condition T1). **Neither can give universality.** A square-integrable kernel makes the operator
@@ -106,12 +106,27 @@ cannot go on the parameter measure, whose balance is pinned down above, so it go
 coefficient space, and the weight comes from smoothness: a derivative in the additive parameter
 transfers onto the analysis feature. The intermediate space is therefore a Sobolev structure of
 order `k` in the constant coefficient of the parameter, and it survives the action because the
-action is a shear in that coefficient. Its seminorm, its invariance, the identity computing the
-analysis transform's seminorm from the features, and the dual synthesis bound are proved. What is
-not proved, and is stated as the track's only two placeholders, is the Hilbert-space packaging of
-that space together with the bounded intertwiners it produces, and the existence of an admissible
-pair of features leaving the composite nonvanishing — the article's admissibility constant. The
-second is stated as an existence over pairs, since for a fixed pair it is false.
+action is a shear in that coefficient. That space is now built and not merely described: its
+carrier, its completeness, its isometric action, its invariance, and its packaging as a
+representation are proved, as are its seminorm, the identity computing the analysis transform's
+seminorm from the features, the dual synthesis bound, and — from those two bounds — the bounded
+equivariant endomorphism the Schur step consumes. A Plancherel description identifies it with the
+frequency-weighted space the other route would have built, so the choice between the two was a
+choice of which side to make the invariance visible on, not a choice of space.
+
+The single remaining placeholder is the existence of an admissible pair of features leaving the
+composite nonvanishing — the article's admissibility constant. It is stated as an existence over
+pairs, since for a fixed pair it is false: the zero synthesis feature satisfies both bounds and
+annihilates every datum. Its content is not a difficulty about the activation. The activation enters
+only through its Fourier transform away from the origin, where polynomials are invisible, which is
+why the article works in Lizorkin distributions; so the rectified linear unit has no zero-set
+obstruction, its transform being `-ζ⁻²` there. Its pole and its growth were the whole difficulty and
+`HA.QuadraticSecondDifference` removes them, a second difference being a bounded multiplier with a
+double zero — a finite combination of translations, so it crosses the integral by translation
+invariance alone — and carrying the unit to a hat function, whose transform is an explicit Fejér
+kernel. What is unknown is the geometry: the weight `|ζ|^{-m}` in the L1 admissibility constant
+comes from the feature's level sets being hyperplanes, and the analogue of that weight for quadrics
+is what the placeholder is asking for.
 
 The Blueprint part `ha` has been published since 2026-08-19, with the child pages `overview-ha`,
 `ha-representations`, `ha-affine`, `ha-architectures`, and `ha-quadratic`. This overview contains no

@@ -3,6 +3,7 @@ import LeanRidgelet.ToMathlib.HaarProdAssoc
 import LeanRidgelet.ToMathlib.HilbertSchmidtKernel
 import LeanRidgelet.ToMathlib.RelativelyInvariantDensity
 import LeanRidgelet.ToMathlib.SymmetricCongruenceDet
+import LeanRidgelet.ToMathlib.PositiveDefiniteOperator
 import LeanRidgelet.ToMathlib.WeightedSobolevOneDim
 import LeanRidgelet.ToMathlib.LipschitzDiscretization
 import LeanRidgelet.ToMathlib.LpIntegrableDense
@@ -185,6 +186,12 @@ The two statements are what turn a relative invariant of a group action into a p
 :::
 
 Mathlib has the symmetric matrices as a predicate but not as a subspace, so the subspace, its basis indexed by the pairs `i ≤ j`, and the congruence map are built here. Congruence is an anti-homomorphism, so its determinant is multiplicative, and it suffices to compute on the generators of the invertible matrices. On a diagonal matrix the basis is an eigenbasis with eigenvalues the products of the two diagonal entries, and each index occurs in `n + 1` of those products, which gives the exponent. On a transvection the determinant is one, by an argument that avoids both nilpotence and continuity: conjugating a transvection by a diagonal matrix rescales its parameter, so the determinant is invariant under doubling the parameter, while it is also multiplicative in it; being nonzero, it is one. The singular case needs no generators: a vector killed by the transpose produces a nonzero symmetric matrix in the kernel, so both sides vanish. The basis-free form is transported along an orthonormal basis, under which the adjoint becomes the transpose and self-adjointness becomes symmetry.
+
+:::theorem "mathlib_positive_definite_operator" (lean := "ContinuousLinearMap.IsPosDef, ContinuousLinearMap.isPosDef_of_forall_mul_sq_le, ContinuousLinearMap.IsPosDef.injective, ContinuousLinearMap.IsPosDef.exists_pos_mul_sq_le, ContinuousLinearMap.isPosDef_iff_exists_pos_mul_sq_le, ContinuousLinearMap.IsPosDef.det_ne_zero, ContinuousLinearMap.isOpen_setOf_isPosDef")
+*Positive definite operators.* A continuous endomorphism of a real inner product space is positive definite when its quadratic form is strictly positive off the origin. In finite dimension this is the same as coercivity, a uniform lower bound $`\varepsilon\|x\|^2\le\langle x,Ax\rangle`, because the form attains a positive minimum on the compact unit sphere; a positive definite operator is injective, so has nonzero determinant; and the positive definite operators form an open set, coercivity surviving a perturbation of operator norm less than $`\varepsilon`.
+:::
+
+Mathlib has the strict notion for matrices and the non-strict one for operators, but not the strict operator notion, and neither of the two facts above for either. Self-adjointness is deliberately not part of the definition, since neither fact needs it. The openness is what makes the cone of positive definite symmetric coefficients a measurable, invariant set of quadratic parameters in the harmonic-analysis track.
 
 *Factoring a Haar measure over the last coordinate*
 

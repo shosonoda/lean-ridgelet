@@ -1,6 +1,8 @@
 import LeanRidgeletBlueprint.Chapters.ToMathlibMeasureLp
 import LeanRidgelet.ToMathlib.RadonTransform
 import LeanRidgelet.ToMathlib.FourierPlancherel
+import LeanRidgelet.ToMathlib.QuadraticChirp
+import LeanRidgelet.ToMathlib.QuadraticLevelShift
 import LeanRidgelet.ToMathlib.FourierAffine
 import LeanRidgelet.ToMathlib.FourierInversion
 import Verso
@@ -49,6 +51,18 @@ where the left-hand side is the Fourier transform on `E` and the right-hand side
 $$`\int\|\mathcal Ff(\xi)\|^2\,d\xi=\int\|f(x)\|^2\,dx`
 in both Bochner and `lintegral` form. The proof pairs the `L²` transform against Schwartz functions through the tempered-distribution compatibility, rewrites with the self-adjointness of the Fourier integral, and identifies the representatives with `ae_eq_of_integral_contDiff_smul_eq`. The polarized companions (last three declarations) provide the integrability of pointwise products of `L²` functions and *Parseval's relation on `L¹ ∩ L²`*, $`\int\langle\mathcal Ff,\mathcal Fg\rangle=\int\langle f,g\rangle` (with the scalar mul-conjugate form), by transporting the unitarity of `MeasureTheory.Lp.fourierTransformₗᵢ` through the `L¹ ∩ L²` representation.
 :::
+
+:::theorem "mathlib_quadratic_chirp" (lean := "MeasureTheory.inner_sub_selfAdjoint_sub, MeasureTheory.integral_mul_cexp_quadratic_eq, MeasureTheory.lintegral_enorm_integral_mul_cexp_quadratic_sq") (uses := "mathlib_fourier_plancherel, mathlib_affine_haar")
+*Convolution with a quadratic chirp is unitary up to a constant.* For a self-adjoint invertible `A` on a space of dimension `m` and a real $`\alpha\ne0`, convolution with $`y\mapsto e^{i\alpha\langle y,Ay\rangle}` multiplies the squared $`L^2` norm of every $`f\in L^1\cap L^2` by exactly $`\pi^m/(|\alpha|^m|\det A|)`. No Fresnel integral is evaluated: expanding the square shows the convolution at `x` is a unit phase times the Fourier transform of the chirped function $`f(y)e^{i\alpha\langle y,Ay\rangle}` at the frequency $`(\alpha/\pi)Ax`, and Plancherel with the linear change of variables $`x\mapsto(\alpha/\pi)Ax` finishes.
+:::
+
+This is the unitarity of the Fresnel transform, and the reason it matters for a reconstruction constant is the word *exactly*: the modulus of the Fourier transform of a chirp does not depend on the frequency, so a multiplier built by pairing against all level shifts of a quadratic profile comes out constant in the frequency.
+
+:::theorem "mathlib_quadratic_level_shift" (lean := "MeasureTheory.levelShiftPairing, MeasureTheory.integrable_levelShift_prod, MeasureTheory.integrable_levelShiftPairing, MeasureTheory.norm_levelShiftPairing_le, MeasureTheory.memLp_two_levelShiftPairing, MeasureTheory.fourier_levelShiftPairing, MeasureTheory.lintegral_enorm_levelShiftPairing_sq, MeasureTheory.lintegral_lintegral_enorm_quadraticLevelShift_sq, MeasureTheory.lintegral_enorm_fourier_sq_mul_quadraticWeight_pos") (uses := "mathlib_quadratic_chirp, mathlib_fourier_plancherel")
+*The energy identity of the level-shifted radial family.* Pairing a datum `f` against all level shifts of a composite $`g\circ q` gives a function of the level whose Fourier transform is $`\mathcal Fg` times the frequency profile $`\int f(y)e^{2\pi i\zeta q(y)}dy` of `f` along `q`, so by Plancherel its energy is $`\int|\mathcal Fg(\zeta)|^2\,|\int f(y)e^{2\pi i\zeta q(y)}dy|^2\,d\zeta`. When `q` is the quadratic form of a self-adjoint invertible `A` centered at $`x_0` and the center is integrated out too, the chirp identity evaluates the inner weight, and $$`\int\!\!\int\Big\|\int g(\langle y-x_0,A(y-x_0)\rangle+s)f(y)\,dy\Big\|^2ds\,dx_0=\Big(\int|\mathcal Fg(\zeta)|^2\frac{\pi^m}{|2\pi\zeta|^m|\det A|}\,d\zeta\Big)\|f\|_2^2` for bounded integrable `g` and $`f\in L^1\cap L^2`; the constant is positive for every nonzero `g`.
+:::
+
+Read for the quadratic-form network at a fixed symmetric coefficient, the identity says that the analysis transform over the translation and level parameters is, up to the constant, an isometry into $`L^2` — the weight $`|\zeta|^{-m}` being the hyperplane one — and that the constant scales like $`|\det A|^{-1}`. Against a parameter measure whose coefficient marginal is the invariant measure of the cone of positive definite operators, the total analysis energy is therefore that measure's total mass times the constant, which is infinite for every nonzero profile; the consequence for the admissibility statement of the track is recorded in its quadratic chapter.
 
 :::theorem "mathlib_fourier_affine" (lean := "MeasureTheory.integral_comp_linearEquiv_symm, MeasureTheory.fourier_comp_linearEquiv_symm, MeasureTheory.fourier_comp_sub, MeasureTheory.affineEquiv_symm_apply, MeasureTheory.fourier_comp_affineEquiv_symm, MeasureTheory.fourier_weighted_comp_affineEquiv_symm") (uses := "mathlib_affine_haar")
 *Fourier covariance under affine changes of variables.* For an invertible real linear map `L`,

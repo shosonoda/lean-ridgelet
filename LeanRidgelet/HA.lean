@@ -46,6 +46,7 @@ public import LeanRidgelet.HA.QuadraticSobolevCarrier
 public import LeanRidgelet.HA.QuadraticSobolevFourier
 public import LeanRidgelet.HA.QuadraticReconstruction
 public import LeanRidgelet.HA.QuadraticNonzero
+public import LeanRidgelet.HA.QuadraticPositiveCone
 
 /-!
 # Harmonic-analysis method: detail import carrier
@@ -63,14 +64,16 @@ The dependency layers are, with the sections of the article each one serves:
 4. the fully-connected and group-convolutional examples (Sections 5 and 6);
 5. the affine Fourier, orbit, homogeneous-space, and Mackey models used for irreducibility
    (Theorem 2.5, Appendix E), and the comparison with the classical transforms (Theorem 2.3); and
-6. the quadratic-form network (Section 7), in four sublayers: its algebra, its two parameter
-   measures, its endpoint from bounded intertwiners, and the boundedness route of Appendix D --
+6. the quadratic-form network (Section 7), in five sublayers: its algebra, its two parameter
+   measures, its endpoint from bounded intertwiners, the boundedness route of Appendix D --
    the two square-integrability conditions, the obstruction that closes them, and the intermediate
-   coefficient space that replaces them.
+   coefficient space that replaces them -- and the positive-definite cone with the completed
+   square, the first step of the admissibility computation.
 
 General results independent of ridgelet transforms remain in `LeanRidgelet.ToMathlib` and
 `LeanRidgelet.ToMathlib.LieGroup` rather than being re-exported individually here. That includes
 results this track produced: the Hilbert--Schmidt kernel bound, the Haar factorization over a
 product, the one-variable weighted Sobolev identity, the congruence determinant on symmetric
-matrices, and the measurability of an iterated derivative in a parameter.
+matrices, the measurability of an iterated derivative in a parameter, the positive definite
+operators, the chirp identity, and the energy identity of the level-shifted radial family.
 -/

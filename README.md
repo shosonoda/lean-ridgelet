@@ -18,7 +18,9 @@ Lean code. You can read it without installing Lean or knowing its syntax.
 
 A neural network with one hidden layer has the form
 
-$$f_N(x)=\sum_{j=1}^{N}c_j\,\sigma(a_j\cdot x-b_j).$$
+$$
+f_N(x)=\sum_{j=1}^{N}c_j\,\sigma(a_j\cdot x-b_j).
+$$
 
 Here $x\in\mathbb{R}^m$ is an input, $\sigma$ is an activation such as ReLU, and
 $(a_j,b_j,c_j)$ are the network parameters. Its continuous analogue replaces the sum by an

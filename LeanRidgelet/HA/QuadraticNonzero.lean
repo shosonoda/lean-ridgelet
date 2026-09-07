@@ -56,7 +56,12 @@ was built.
 * `LeanRidgelet.exists_quadraticAdmissiblePair`: an admissible pair exists -- some synthesis
   feature, analysis feature and order satisfy both bounds and leave the pointwise composite
   nonvanishing on
-  some datum.  This is the admissibility constant of the article being nonzero.
+  some datum.  This is the admissibility constant of the article being nonzero.  **It is expected
+  to be false as written**: the energy identity of the level-shifted radial family
+  (`MeasureTheory.lintegral_lintegral_enorm_quadraticLevelShift_sq`) makes the parameter `L²`
+  norm of the analysis transform infinite for every nonzero bounded integrable analysis feature,
+  because the invariant measure of a signature class of symmetric coefficients is infinite; see the
+  docstring of the theorem.
 
 The nonvanishing is stated as an existence over pairs on purpose.  For a *fixed* pair it is false:
 the zero synthesis feature satisfies both bounds and annihilates everything, so any statement
@@ -411,10 +416,46 @@ satisfy both bounds and leave the pointwise composite nonvanishing on some datum
 article's admissibility constant being nonzero.
 
 Not proved here, and stated as an existence over pairs on purpose: for a fixed pair the conclusion
-is false, the zero synthesis feature satisfying both bounds and annihilating every datum.  The
-article fixes the activation to be the rectified linear unit; specializing this existence to a fixed
-activation needs its nonvanishing on the Fourier side together with the negative-order condition
-that controls its growth, and neither is assumed anywhere in this development. -/
+is false, the zero synthesis feature satisfying both bounds and annihilating every datum.  So
+admissibility is a property of the *pair*, and it amounts to the reconstruction constant being
+nonzero -- the composite being an equivariant endomorphism and hence scalar.
+
+What is left open is not a difficulty about the activation.  The activation enters only through its
+Fourier transform *away from the origin*: polynomials sit at the origin there, so an activation and
+its sum with a polynomial are interchangeable for admissibility, which is why the article works in
+Lizorkin distributions.  The rectified linear unit therefore has no zero-set obstruction at all --
+`ReLU z = (z + |z|) / 2`, the linear part is a polynomial, and away from the origin the transform is
+`-ζ⁻²`, vanishing nowhere.  Its pole at the origin and its growth were the whole difficulty, and
+`LeanRidgelet.HA.QuadraticSecondDifference` settles them: after that reduction the activation side
+is explicit, the hat function's transform being `h² sinc²(hζ/2)`, a Fejér kernel, so the condition
+on the analysis feature is only that it have mass off the lattice where that vanishes.
+
+The remaining question was the **geometry**: in the L1 theory's admissibility constant the weight
+`|ζ|^{-m}` comes from the feature's level sets being hyperplanes, and the level sets here are
+quadrics.  The fixed-coefficient computation answers it, and the answer is negative for this
+statement.  `LeanRidgelet.HA.QuadraticPositiveCone` restricts to the positive-definite cone, which
+is invariant because congruence preserves the sign of a quadratic form, and completes the square
+(`LeanRidgelet.quadraticArgument_eq_center`): at a fixed symmetric coefficient `A` the feature
+family is the translates and level shifts of one profile.  The energy of the analysis transform
+over those two parameters is computed exactly by
+`MeasureTheory.lintegral_lintegral_enorm_quadraticLevelShift_sq`: it is `C_A(ψ) ‖f‖²` with
+`C_A(ψ) = ∫ ‖𝓕 ψ(ζ)‖² π^m / (|2πζ|^m |det A|) dζ`, positive for every nonzero `ψ`
+(`MeasureTheory.lintegral_enorm_fourier_sq_mul_quadraticWeight_pos`).  So the weight is `|ζ|^{-m}`
+again, and the coefficient enters only through `|det A|⁻¹`.  In the coordinates `(A, x₀, s)` the
+relatively invariant measure has density `2^m |det A|^{(1-m)/2}`, so the analysis energy over the
+whole cone is `2^m C(ψ) ∫_{A ≻ 0} |det A|^{-(m+1)/2} dA · ‖f‖²`, and that integral is the invariant
+measure of the cone of positive definite operators, which is infinite.  Since the order-`k`
+seminorm dominates the parameter `L²` norm (`LeanRidgelet.eLpNorm_le_quadraticSobolevSeminorm`),
+**no nonzero bounded integrable analysis feature satisfies `QuadraticAnalysisBound`**, on the cone
+or -- the computation never used positivity -- on any signature class.  This statement is therefore
+expected to be false as written, the only conceivable loophole being the junk value of a
+non-convergent Bochner integral; what fails is not the activation but the dilation direction of
+the parameter group, exactly as a non-square-integrable representation has no admissible vector.
+Two elementary steps separate this from a theorem: the change of coordinates on the parameter
+measure, and the infinite mass of the cone.  The placeholder is kept rather than closed negatively
+until the endpoint is restated; the natural true statement is the fixed-coefficient one, the
+network with a fixed positive definite shape matrix and parameters the center and the level, whose
+reconstruction constant is the `C_A` above. -/
 theorem exists_quadraticAdmissiblePair (lam : Measure (QuadraticParameter E))
     [lam.IsAddHaarMeasure] :
     ∃ (σ ψ : ℝ → ℂ) (k : ℕ), QuadraticAnalysisBound lam ψ k ∧ QuadraticSynthesisBound lam σ k ∧

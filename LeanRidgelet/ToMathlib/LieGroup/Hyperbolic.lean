@@ -5,12 +5,16 @@ Authors: Sho Sonoda, Claude
 -/
 module
 
+public import LeanRidgelet.ToMathlib.LieGroup.Hyperbolic.AbelTransform
 public import LeanRidgelet.ToMathlib.LieGroup.Hyperbolic.BallModel
 public import LeanRidgelet.ToMathlib.LieGroup.Hyperbolic.BoundaryMobius
+public import LeanRidgelet.ToMathlib.LieGroup.Hyperbolic.CFunction
+public import LeanRidgelet.ToMathlib.LieGroup.Hyperbolic.HalfSpace
 public import LeanRidgelet.ToMathlib.LieGroup.Hyperbolic.HelgasonFourier
 public import LeanRidgelet.ToMathlib.LieGroup.Hyperbolic.Mobius
 public import LeanRidgelet.ToMathlib.LieGroup.Hyperbolic.MobiusInverse
 public import LeanRidgelet.ToMathlib.LieGroup.Hyperbolic.MobiusMeasure
+public import LeanRidgelet.ToMathlib.LieGroup.Hyperbolic.SphericalFunction
 
 /-!
 # Real hyperbolic space, the rank-one noncompact symmetric space
