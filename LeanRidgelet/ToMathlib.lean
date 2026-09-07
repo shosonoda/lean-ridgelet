@@ -7,6 +7,7 @@ module
 
 public import LeanRidgelet.ToMathlib.AffineHaar
 public import LeanRidgelet.ToMathlib.BochnerIntegralL2
+public import LeanRidgelet.ToMathlib.ContDiffParametricIntegral
 public import LeanRidgelet.ToMathlib.ContinuousConstDensityPreimage
 public import LeanRidgelet.ToMathlib.CyclicFourier
 public import LeanRidgelet.ToMathlib.DPlaneTransform
@@ -16,6 +17,7 @@ public import LeanRidgelet.ToMathlib.FourierAffine
 public import LeanRidgelet.ToMathlib.FourierCharacterMultiplier
 public import LeanRidgelet.ToMathlib.FourierInversion
 public import LeanRidgelet.ToMathlib.FourierPlancherel
+public import LeanRidgelet.ToMathlib.FourierSecondMoment
 public import LeanRidgelet.ToMathlib.GaussianSchwartz
 public import LeanRidgelet.ToMathlib.HaarProdAssoc
 public import LeanRidgelet.ToMathlib.HilbertSchmidtKernel

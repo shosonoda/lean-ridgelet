@@ -47,6 +47,7 @@ public import LeanRidgelet.HA.QuadraticSobolevFourier
 public import LeanRidgelet.HA.QuadraticReconstruction
 public import LeanRidgelet.HA.QuadraticNonzero
 public import LeanRidgelet.HA.QuadraticPositiveCone
+public import LeanRidgelet.HA.QuadraticFixedShape
 
 /-!
 # Harmonic-analysis method: detail import carrier
@@ -64,16 +65,20 @@ The dependency layers are, with the sections of the article each one serves:
 4. the fully-connected and group-convolutional examples (Sections 5 and 6);
 5. the affine Fourier, orbit, homogeneous-space, and Mackey models used for irreducibility
    (Theorem 2.5, Appendix E), and the comparison with the classical transforms (Theorem 2.3); and
-6. the quadratic-form network (Section 7), in five sublayers: its algebra, its two parameter
+6. the quadratic-form network (Section 7), in six sublayers: its algebra, its two parameter
    measures, its endpoint from bounded intertwiners, the boundedness route of Appendix D --
    the two square-integrability conditions, the obstruction that closes them, and the intermediate
-   coefficient space that replaces them -- and the positive-definite cone with the completed
-   square, the first step of the admissibility computation.
+   coefficient space that replaces them -- the positive-definite cone with the completed square,
+   and the network at a fixed shape matrix, which is where the Section 7 endpoint is proved: the
+   bounded ridgelet transform, the orthogonality relation, and the reconstruction by the adjoint
+   synthesis with the explicit constant
+   `c_A(σ, ψ) = ∫ 𝓕σ(ζ) conj(𝓕ψ(ζ)) π^m / (|2πζ|^m |det A|) dζ`.
 
 General results independent of ridgelet transforms remain in `LeanRidgelet.ToMathlib` and
 `LeanRidgelet.ToMathlib.LieGroup` rather than being re-exported individually here. That includes
 results this track produced: the Hilbert--Schmidt kernel bound, the Haar factorization over a
 product, the one-variable weighted Sobolev identity, the congruence determinant on symmetric
 matrices, the measurability of an iterated derivative in a parameter, the positive definite
-operators, the chirp identity, and the energy identity of the level-shifted radial family.
+operators, the chirp identity, the energy identity of the level-shifted radial family and its
+polarized form, and the submodule `L¹ ∩ L^p` of `L^p` with its dense inclusion.
 -/

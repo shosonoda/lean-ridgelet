@@ -25,7 +25,10 @@ so that the normalized ridgelet transform really is a right inverse -- through t
 coefficient space of `LeanRidgelet.HA.QuadraticSobolevSpace`, where neither operator is
 Hilbert--Schmidt.
 
-The assembly separates cleanly into a part that is proved here and two analytic inputs that are not.
+Everything in this file is proved.  The one analytic input the assembly used to leave open -- the
+existence of an admissible pair of features -- was withdrawn on 2026-09-08, and the endpoint of
+Section 7 is now stated at a fixed shape matrix in `LeanRidgelet.HA.QuadraticFixedShape`; see
+*Why the admissibility statement is gone* below.
 
 ## What is proved
 
@@ -43,43 +46,37 @@ The assembly separates cleanly into a part that is proved here and two analytic 
   product of the two constants -- and the estimate does *not* say either factor is bounded on
   parameter `L²`, which is exactly why it escapes the Hilbert--Schmidt obstruction.
 
-## What remains, and where it is recorded
+* `LeanRidgelet.exists_quadraticCompositeIntertwiner_of_bounds`: the packaging step -- the two
+  bounds through `Γ^k`, together with the integrability that makes the two integrals additive on
+  almost-everywhere classes, give a bounded intertwining **endomorphism** of data `L²`, using the
+  estimate above, the tool `MeasureTheory.lpOperatorOfPointwise`, and the equivariance
+  `LeanRidgelet.quadraticComposite_intertwines_of_coeFn`, which uses nothing about how the operator
+  was built.
 
-**One** named theorem carries a `sorry`, and it is the article's admissibility condition.  The
-packaging half is proved: `LeanRidgelet.exists_quadraticCompositeIntertwiner_of_bounds` builds the
-bounded intertwining **endomorphism** of data `L²` from the two bounds through `Γ^k` together with
-the integrability that makes the two integrals additive on almost-everywhere classes, using the
-estimate `LeanRidgelet.eLpNorm_bochnerSynthesis_bochnerRidgelet_le`, the packaging tool
-`MeasureTheory.lpOperatorOfPointwise`, and the equivariance
-`LeanRidgelet.quadraticComposite_intertwines_of_coeFn` -- which uses nothing about how the operator
-was built.
-* `LeanRidgelet.exists_quadraticAdmissiblePair`: an admissible pair exists -- some synthesis
-  feature, analysis feature and order satisfy both bounds and leave the pointwise composite
-  nonvanishing on
-  some datum.  This is the admissibility constant of the article being nonzero.  **It is expected
-  to be false as written**: the energy identity of the level-shifted radial family
-  (`MeasureTheory.lintegral_lintegral_enorm_quadraticLevelShift_sq`) makes the parameter `L²`
-  norm of the analysis transform infinite for every nonzero bounded integrable analysis feature,
-  because the invariant measure of a signature class of symmetric coefficients is infinite; see the
-  docstring of the theorem.
+## Why the admissibility statement is gone
 
-The nonvanishing is stated as an existence over pairs on purpose.  For a *fixed* pair it is false:
-the zero synthesis feature satisfies both bounds and annihilates everything, so any statement
-quantified over all pairs satisfying the bounds would be a false statement behind a placeholder.
-The article fixes the activation to be the rectified linear unit, and specializing the existence to
-a
-fixed activation is the natural follow-up: it needs the nonvanishing of the activation on the
-Fourier
-side, which is where the negative-order condition on the synthesis feature -- the growth index of
-the
-L2 activation spaces -- enters.  Nothing here assumes it.
+Until 2026-09-08 this file ended with a placeholder, `exists_quadraticAdmissiblePair`: some
+synthesis feature, analysis feature and order satisfy both bounds and leave the pointwise composite
+nonvanishing on some datum -- the article's admissibility constant being nonzero -- and the
+endpoint `quadratic_reconstruction_nonzero` derived from it.  The energy identity at a fixed
+symmetric coefficient (`MeasureTheory.lintegral_lintegral_enorm_quadraticLevelShift_sq`) shows
+that the analysis bound cannot hold for any nonzero bounded integrable analysis feature: at each
+coefficient `A` the parameter-`L²` energy of the analysis transform is
+`(∫ ‖𝓕ψ‖² π^m / (|2πζ|^m |det A|) dζ) ‖f‖²`, and against the relatively invariant parameter
+measure the coefficient marginal is the invariant measure of the cone of shape matrices, whose
+total mass is infinite; since the order-`k` seminorm dominates the parameter `L²` norm
+(`LeanRidgelet.eLpNorm_le_quadraticSobolevSeminorm`), the analysis bound fails.  What breaks is the
+dilation direction of the parameter group, not the activation.  The statement was therefore
+withdrawn rather than proved, and the endpoint of Section 7 is stated at a fixed shape matrix in
+`LeanRidgelet.HA.QuadraticFixedShape`, where it holds with an explicit constant and no placeholder.
+The bounds and the packaging step of this file are kept: they are correct as stated, and they
+record what a boundedness route through an intermediate space would have to produce.
 
 ## What is deliberately not assumed
 
 No boundedness of a machine or a ridgelet transform is taken as a hypothesis, and no nonvanishing
-constant is taken as a hypothesis: both are conclusions, resting on the two placeholders above.  The
-Schur step itself carries nothing, the irreducibility of the data representation being proved in
-`LeanRidgelet.HA.AffineMackey`.
+constant is taken as a hypothesis: both are conclusions.  The Schur step itself carries nothing,
+the irreducibility of the data representation being proved in `LeanRidgelet.HA.AffineMackey`.
 -/
 
 @[expose] public section
@@ -338,7 +335,7 @@ theorem quadraticComposite_intertwines_of_coeFn (lam : Measure (QuadraticParamet
   rw [← quasiUnitaryPullbackAction_one_eq affineDataJacobian g]
   exact affineData_quasiUnitaryPullbackAction_congr_ae g (hT f)
 
-/-! ### From the bounds to an operator, and the one analytic input that remains -/
+/-! ### From the bounds to an operator -/
 
 omit [Nontrivial E] in
 /-- **The composite is a bounded intertwining endomorphism.**  Given the two bounds through `Γ^k`,
@@ -411,120 +408,6 @@ theorem exists_quadraticCompositeIntertwiner_of_bounds (lam : Measure (Quadratic
     fun g ↦ ContinuousLinearMap.ext fun f ↦
       quadraticComposite_intertwines_of_coeFn lam _ hcoe g f⟩, hcoe⟩
 
-/-- **Remaining: an admissible pair exists.**  Some synthesis feature, analysis feature and order
-satisfy both bounds and leave the pointwise composite nonvanishing on some datum.  This is the
-article's admissibility constant being nonzero.
-
-Not proved here, and stated as an existence over pairs on purpose: for a fixed pair the conclusion
-is false, the zero synthesis feature satisfying both bounds and annihilating every datum.  So
-admissibility is a property of the *pair*, and it amounts to the reconstruction constant being
-nonzero -- the composite being an equivariant endomorphism and hence scalar.
-
-What is left open is not a difficulty about the activation.  The activation enters only through its
-Fourier transform *away from the origin*: polynomials sit at the origin there, so an activation and
-its sum with a polynomial are interchangeable for admissibility, which is why the article works in
-Lizorkin distributions.  The rectified linear unit therefore has no zero-set obstruction at all --
-`ReLU z = (z + |z|) / 2`, the linear part is a polynomial, and away from the origin the transform is
-`-ζ⁻²`, vanishing nowhere.  Its pole at the origin and its growth were the whole difficulty, and
-`LeanRidgelet.HA.QuadraticSecondDifference` settles them: after that reduction the activation side
-is explicit, the hat function's transform being `h² sinc²(hζ/2)`, a Fejér kernel, so the condition
-on the analysis feature is only that it have mass off the lattice where that vanishes.
-
-The remaining question was the **geometry**: in the L1 theory's admissibility constant the weight
-`|ζ|^{-m}` comes from the feature's level sets being hyperplanes, and the level sets here are
-quadrics.  The fixed-coefficient computation answers it, and the answer is negative for this
-statement.  `LeanRidgelet.HA.QuadraticPositiveCone` restricts to the positive-definite cone, which
-is invariant because congruence preserves the sign of a quadratic form, and completes the square
-(`LeanRidgelet.quadraticArgument_eq_center`): at a fixed symmetric coefficient `A` the feature
-family is the translates and level shifts of one profile.  The energy of the analysis transform
-over those two parameters is computed exactly by
-`MeasureTheory.lintegral_lintegral_enorm_quadraticLevelShift_sq`: it is `C_A(ψ) ‖f‖²` with
-`C_A(ψ) = ∫ ‖𝓕 ψ(ζ)‖² π^m / (|2πζ|^m |det A|) dζ`, positive for every nonzero `ψ`
-(`MeasureTheory.lintegral_enorm_fourier_sq_mul_quadraticWeight_pos`).  So the weight is `|ζ|^{-m}`
-again, and the coefficient enters only through `|det A|⁻¹`.  In the coordinates `(A, x₀, s)` the
-relatively invariant measure has density `2^m |det A|^{(1-m)/2}`, so the analysis energy over the
-whole cone is `2^m C(ψ) ∫_{A ≻ 0} |det A|^{-(m+1)/2} dA · ‖f‖²`, and that integral is the invariant
-measure of the cone of positive definite operators, which is infinite.  Since the order-`k`
-seminorm dominates the parameter `L²` norm (`LeanRidgelet.eLpNorm_le_quadraticSobolevSeminorm`),
-**no nonzero bounded integrable analysis feature satisfies `QuadraticAnalysisBound`**, on the cone
-or -- the computation never used positivity -- on any signature class.  This statement is therefore
-expected to be false as written, the only conceivable loophole being the junk value of a
-non-convergent Bochner integral; what fails is not the activation but the dilation direction of
-the parameter group, exactly as a non-square-integrable representation has no admissible vector.
-Two elementary steps separate this from a theorem: the change of coordinates on the parameter
-measure, and the infinite mass of the cone.  The placeholder is kept rather than closed negatively
-until the endpoint is restated; the natural true statement is the fixed-coefficient one, the
-network with a fixed positive definite shape matrix and parameters the center and the level, whose
-reconstruction constant is the `C_A` above. -/
-theorem exists_quadraticAdmissiblePair (lam : Measure (QuadraticParameter E))
-    [lam.IsAddHaarMeasure] :
-    ∃ (σ ψ : ℝ → ℂ) (k : ℕ), QuadraticAnalysisBound lam ψ k ∧ QuadraticSynthesisBound lam σ k ∧
-      (∀ f : Lp ℂ 2 (volume : Measure E), MemQuadraticSobolev lam k
-        (bochnerRidgelet (volume : Measure E) (quadraticVectorFeature ψ) (f : E → ℂ))) ∧
-      (∀ f : Lp ℂ 2 (volume : Measure E), AEStronglyMeasurable
-        (bochnerSynthesis (quadraticRelativeMeasure lam) (quadraticVectorFeature σ)
-          (bochnerRidgelet (volume : Measure E) (quadraticVectorFeature ψ) (f : E → ℂ)))
-        (volume : Measure E)) ∧
-      (∀ f h : Lp ℂ 2 (volume : Measure E),
-        bochnerSynthesis (quadraticRelativeMeasure lam) (quadraticVectorFeature σ)
-            (bochnerRidgelet (volume : Measure E) (quadraticVectorFeature ψ)
-              ((f + h : Lp ℂ 2 (volume : Measure E)) : E → ℂ))
-          =ᵐ[(volume : Measure E)]
-        bochnerSynthesis (quadraticRelativeMeasure lam) (quadraticVectorFeature σ)
-            (bochnerRidgelet (volume : Measure E) (quadraticVectorFeature ψ) (f : E → ℂ)) +
-          bochnerSynthesis (quadraticRelativeMeasure lam) (quadraticVectorFeature σ)
-            (bochnerRidgelet (volume : Measure E) (quadraticVectorFeature ψ) (h : E → ℂ))) ∧
-      (∀ (c : ℂ) (f : Lp ℂ 2 (volume : Measure E)),
-        bochnerSynthesis (quadraticRelativeMeasure lam) (quadraticVectorFeature σ)
-            (bochnerRidgelet (volume : Measure E) (quadraticVectorFeature ψ)
-              ((c • f : Lp ℂ 2 (volume : Measure E)) : E → ℂ))
-          =ᵐ[(volume : Measure E)]
-        c • bochnerSynthesis (quadraticRelativeMeasure lam) (quadraticVectorFeature σ)
-            (bochnerRidgelet (volume : Measure E) (quadraticVectorFeature ψ) (f : E → ℂ))) ∧
-      ∃ f : Lp ℂ 2 (volume : Measure E),
-        ¬ bochnerSynthesis (quadraticRelativeMeasure lam) (quadraticVectorFeature σ)
-              (bochnerRidgelet (volume : Measure E) (quadraticVectorFeature ψ) (f : E → ℂ))
-            =ᵐ[(volume : Measure E)] 0 := by
-  sorry
-
-/-! ### The nonzero-constant reconstruction formula -/
-
-/-- **Section 7 of the article, with a nonzero reconstruction constant.**  There are a synthesis
-feature, an analysis feature, an order satisfying both bounds through the intermediate coefficient
-space, and a **nonzero** constant such that the composite of the two Bochner integrals returns every
-datum multiplied by that constant.  Equivalently: the network whose coefficient function is the
-normalized analysis transform of a datum outputs that datum.  This is the universality claim for the
-quadratic-form network, stated on the network's own integrals rather than on an abstract pair of
-operators.
-
-The Schur step and the reduction of nonvanishing to a single probe carry nothing, and the composite
-estimate is proved.  What this rests on is exactly the two placeholders above,
-`LeanRidgelet.exists_quadraticCompositeIntertwiner_of_bounds` and
-`LeanRidgelet.exists_quadraticAdmissiblePair`. -/
-theorem quadratic_reconstruction_nonzero (lam : Measure (QuadraticParameter E))
-    [lam.IsAddHaarMeasure] :
-    ∃ (σ ψ : ℝ → ℂ) (k : ℕ) (c : ℂ), c ≠ 0 ∧
-      QuadraticAnalysisBound lam ψ k ∧ QuadraticSynthesisBound lam σ k ∧
-      ∀ f : Lp ℂ 2 (volume : Measure E),
-        bochnerSynthesis (quadraticRelativeMeasure lam) (quadraticVectorFeature σ)
-            (bochnerRidgelet (volume : Measure E) (quadraticVectorFeature ψ) (f : E → ℂ))
-          =ᵐ[(volume : Measure E)] fun x ↦ c • (f : E → ℂ) x := by
-  obtain ⟨σ, ψ, k, hψ, hσ, hmemΓ, hmeas, hadd, hsmul, f, hf⟩ :=
-    exists_quadraticAdmissiblePair (E := E) lam
-  obtain ⟨T, hT⟩ :=
-    exists_quadraticCompositeIntertwiner_of_bounds lam hψ hσ hmemΓ hmeas hadd hsmul
-  have hne : T f ≠ 0 := by
-    intro h
-    refine hf ((hT f).symm.trans ?_)
-    rw [h]
-    exact Lp.coeFn_zero ℂ 2 (volume : Measure E)
-  obtain ⟨c, hc, hrec⟩ := exists_ne_zero_of_quadraticCompositeEndomorphism T f hne
-  refine ⟨σ, ψ, k, c, hc, hψ, hσ, fun h ↦ ?_⟩
-  refine (hT h).symm.trans ?_
-  have hTh : T.toContinuousLinearMap h = c • h := by simpa using congr($(hrec) h)
-  rw [show T h = c • h from hTh]
-  exact Lp.coeFn_smul c h
-
 /-! ### The coorbit route: a nonzero constant with no placeholder -/
 
 /-- **Section 7 with a nonzero reconstruction constant, unconditionally.**  Take the machine to be
@@ -544,8 +427,12 @@ What it costs is that the machine is the adjoint rather than an independently ch
 integral.  At the level of the Bochner formulas that is the common-feature case -- the adjoint of
 the ridgelet transform against a feature is the synthesis integral against the same feature -- so
 this reconstructs with the network whose activation is the analysis feature.  Identifying the
-adjoint with the pointwise synthesis integral is a Fubini computation and is not done here; fixing
-the activation in advance is the harder problem the two placeholders above are about. -/
+adjoint with the pointwise synthesis integral is a Fubini computation and is not done here.  Note
+that for the relatively invariant parameter measure the hypothesis that a bounded ridgelet
+transform exists cannot be met nontrivially by a Bochner ridgelet transform against a bounded
+integrable feature, for the reason recorded in the module docstring; the statement is unconditional
+but its concrete instances live at a fixed shape matrix, in
+`LeanRidgelet.HA.QuadraticFixedShape`. -/
 theorem quadratic_reconstruction_adjoint (lam : Measure (QuadraticParameter E))
     [lam.IsAddHaarMeasure] (R : QuadraticRidgelet lam) (f₀ : Lp ℂ 2 (volume : Measure E))
     (hf₀ : R f₀ ≠ 0) :
@@ -573,7 +460,8 @@ it is positive.
 
 The synthesis feature being the analysis feature is what makes the two integrals adjoint, and it is
 the whole cost of the route: this reconstructs with the network whose activation is the analysis
-feature.  An activation fixed in advance is the harder problem of the two placeholders above. -/
+feature.  For an activation fixed in advance, and for the concrete instance in which the bounded
+transforms exist, see `LeanRidgelet.HA.QuadraticFixedShape`. -/
 theorem quadratic_bochner_reconstruction_adjoint (lam : Measure (QuadraticParameter E))
     [lam.IsAddHaarMeasure] {ψ : ℝ → ℂ} (R : QuadraticRidgelet lam) (M : QuadraticMachine lam)
     (hR : ∀ f : Lp ℂ 2 (volume : Measure E), (R f : QuadraticParameter E → ℂ)

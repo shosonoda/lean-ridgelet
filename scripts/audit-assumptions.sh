@@ -11,8 +11,7 @@ cd "$repo_root"
 source_files=()
 while IFS= read -r -d '' path; do
   case "$path" in
-    LeanRidgelet/OverviewL2.lean|LeanRidgelet/FS/Targets.lean|\
-    LeanRidgelet/HA/QuadraticNonzero.lean)
+    LeanRidgelet/OverviewL2.lean|LeanRidgelet/FS/Targets.lean)
       ;;
     *)
       source_files+=("$path")

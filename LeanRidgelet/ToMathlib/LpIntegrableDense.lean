@@ -16,6 +16,10 @@ Mathlib (as of the pinned version) provides the density of `Lp` simple functions
 (`MeasureTheory.SimpleFunc.memLp_iff_integrable`), but not this direct combination, which is the
 standard entry point for extending an operator defined by an absolutely convergent integral on
 `L¹ ∩ L^p` to all of `L^p`. Candidate for upstreaming to Mathlib.
+
+The same set is also packaged as a submodule, `MeasureTheory.Lp.integrableSubmodule`, whose
+inclusion has dense range and is uniformly inducing — the two facts
+`ContinuousLinearMap.extend` consumes when extending such an operator by density.
 -/
 
 @[expose] public section
@@ -41,6 +45,33 @@ theorem dense_setOf_integrable (hp_ne_top : p ≠ ∞) :
   have hint : Integrable (Lp.simpleFunc.toSimpleFunc (⟨f, hf⟩ : Lp.simpleFunc E p μ)) μ :=
     (SimpleFunc.memLp_iff_integrable hp_pos hp_ne_top).mp hmem
   exact hint.congr (Lp.simpleFunc.toSimpleFunc_eq_toFun (⟨f, hf⟩ : Lp.simpleFunc E p μ))
+
+variable {𝕜 : Type*} [NormedField 𝕜] [NormedSpace 𝕜 E]
+
+/-- The classes in `Lp E p μ` with an integrable representative, as a submodule: `L¹ ∩ L^p`
+inside `L^p`. -/
+def integrableSubmodule (𝕜 E : Type*) [NormedAddCommGroup E] [NormedField 𝕜] [NormedSpace 𝕜 E]
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (μ : Measure α) : Submodule 𝕜 (Lp E p μ) where
+  carrier := {f | Integrable f μ}
+  add_mem' {f g} hf hg := (hf.add hg).congr (Lp.coeFn_add f g).symm
+  zero_mem' := (integrable_zero _ _ _).congr (Lp.coeFn_zero E p μ).symm
+  smul_mem' c f hf := (hf.smul c).congr (Lp.coeFn_smul c f).symm
+
+theorem mem_integrableSubmodule {f : Lp E p μ} :
+    f ∈ integrableSubmodule 𝕜 E p μ ↔ Integrable f μ := Iff.rfl
+
+/-- The inclusion of `L¹ ∩ L^p` has dense range in `L^p` for `p ≠ ∞`. -/
+theorem denseRange_integrableSubmodule_subtypeL (hp_ne_top : p ≠ ∞) :
+    DenseRange (integrableSubmodule 𝕜 E p μ).subtypeL := by
+  have h : Set.range (integrableSubmodule 𝕜 E p μ).subtypeL =
+      {f : Lp E p μ | Integrable f μ} := Subtype.range_val
+  rw [DenseRange, h]
+  exact dense_setOf_integrable hp_ne_top
+
+/-- The inclusion of `L¹ ∩ L^p` is uniformly inducing. -/
+theorem isUniformInducing_integrableSubmodule_subtypeL :
+    IsUniformInducing (integrableSubmodule 𝕜 E p μ).subtypeL :=
+  isUniformEmbedding_subtype_val.isUniformInducing
 
 end Lp
 

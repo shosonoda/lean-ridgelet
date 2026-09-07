@@ -131,7 +131,7 @@ theorem measurable_boundaryDistance (x : E) : Measurable (boundaryDistance x) :=
       (((continuous_const.sub continuous_subtype_val).norm.pow 2).measurable)
   exact h.log
 
-omit [FiniteDimensional ℝ E] in
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
 theorem measurable_horosphericalCharacter_boundaryDistance (t lam : ℝ) (x : E) :
     Measurable fun u : sphere (0 : E) 1 =>
       SymmetricSpace.horosphericalCharacter t lam (boundaryDistance x u) :=

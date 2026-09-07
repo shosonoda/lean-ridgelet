@@ -25,7 +25,9 @@ is not a proposition one can be asked to prove. Here the data is fixed: the inva
 ball, the uniform probability measure on the boundary sphere, the composite distance
 `⟨x,u⟩ = log((1-‖x‖²)/‖x-u‖²)`, and `ϱ = (m-1)/2`. What is left over is exactly the
 Helgason--Fourier inversion formula for `ℍ^m` — `HyperbolicSpace.HasInversion`, a definite claim
-about a definite space — and `FS.Targets` declares it as the one outstanding target.
+about a definite space. In dimension three it is a theorem
+(`HyperbolicSpace.hasInversion_of_finrank_eq_three`), so the reconstruction formula on `ℍ³` holds
+with nothing assumed; `FS.Targets` keeps the other dimensions as the outstanding target.
 
 The rank is one, so the scale variable is a real number: this is the `r = 1` shape that
 `fs_inversionIntegral_polar` showed the Euclidean polar instance also has. That is why the Jacobian
@@ -44,6 +46,10 @@ Case III.
 
 * `fs_hyperbolic_reconstruction_of_inversion`: **the reconstruction formula on `ℍ^m`**, conditional
   on the Helgason--Fourier inversion formula for `ℍ^m` and on nothing else.
+* `fs_hyperbolic_reconstruction_of_finrank_eq_three`: **the reconstruction formula on `ℍ³`,
+  unconditional**, the inversion formula being `HyperbolicSpace.hasInversion_of_finrank_eq_three`
+  with `|W| = 4` and `c(λ) = π/(iλ)`; `fs_hyperbolicHelgasonInversion_of_finrank_eq_three` is the
+  target of `FS.Targets` in that dimension.
 * `fs_hyperbolicWeight_eq_poissonKernel_rpow`: the layer's weight is the `ϱ`-th power of the
   Poisson kernel — a half-density, not an input-dependent coefficient.
 
@@ -129,7 +135,9 @@ def hyperbolicFourierExpression (E : Type*) [NormedAddCommGroup E] [InnerProduct
 /-! ## Reconstruction -/
 
 /-- **The reconstruction formula on real hyperbolic space** (Theorem 5.2 at `X = ℍ^m`), conditional
-on the Helgason--Fourier inversion formula for `ℍ^m` and on nothing else.
+on the Helgason--Fourier inversion formula for `ℍ^m` and on nothing else, at every point of the
+ball. (The carrier of the model is the ambient space; off the ball neither the inversion formula
+nor the network is meaningful, see `HyperbolicSpace.HasInversion`.)
 
 Every piece of geometry is now fixed — the invariant measure of the ball, the uniform measure on the
 boundary sphere, the composite distance and `ϱ` — so the hypothesis `HyperbolicSpace.HasInversion`
@@ -139,17 +147,18 @@ is a definite claim about a definite space rather than a schema. That is the dif
 The scalar is `fourierSlicePairing 1`: rank one, so the Jacobian exponent is `1` and not the
 dimension `m`. -/
 theorem fs_hyperbolic_reconstruction_of_inversion (Fσ Fρ : ℝ → ℂ) (W : ℝ) (c : ℝ → ℂ) (f : E → ℂ)
-    (hinv : HyperbolicSpace.HasInversion W c f) (x : E) :
+    (hinv : HyperbolicSpace.HasInversion W c f) {x : E} (hx : x ∈ HyperbolicSpace.poincareBall E) :
     hyperbolicFourierExpression E Fσ
         (separationOfVariables (HyperbolicSpace.helgasonFourier f)
           (SymmetricSpace.plancherelDensity W c) Fρ) x
       = fourierSlicePairing 1 Fσ Fρ * f x := by
-  have hstep : ∀ y : E, inversionIntegral (volume : Measure ℝ)
-      (HyperbolicSpace.boundaryMeasure E) (HyperbolicSpace.helgasonFourier f)
-      (SymmetricSpace.plancherelDensity W c) HyperbolicSpace.boundaryDistance
-      (hyperbolicWeight E) y = f y := by
-    intro y
-    rw [← hinv y]
+  -- the scheme's inversion integral, taken as the target function on the whole space
+  set g : E → ℂ := inversionIntegral (volume : Measure ℝ)
+    (HyperbolicSpace.boundaryMeasure E) (HyperbolicSpace.helgasonFourier f)
+    (SymmetricSpace.plancherelDensity W c) HyperbolicSpace.boundaryDistance
+    (hyperbolicWeight E) with hg
+  have hgx : g x = f x := by
+    rw [← hinv x hx, hg]
     simp only [inversionIntegral, SymmetricSpace.helgasonInversionIntegral]
     refine integral_congr_ae (Filter.Eventually.of_forall fun lam => ?_)
     refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
@@ -158,9 +167,40 @@ theorem fs_hyperbolic_reconstruction_of_inversion (Fσ Fρ : ℝ → ℂ) (W : �
   have h := fs_reconstruction_of_inversion (volume : Measure ℝ)
     (HyperbolicSpace.boundaryMeasure E) Fσ Fρ (HyperbolicSpace.helgasonFourier f)
     (SymmetricSpace.plancherelDensity W c) HyperbolicSpace.boundaryDistance
-    (hyperbolicWeight E) f hstep x
-  rw [hyperbolicFourierExpression]
+    (hyperbolicWeight E) g (fun _ => rfl) x
+  rw [hyperbolicFourierExpression, ← hgx]
   simpa using h
+
+/-- **The reconstruction formula on `ℍ³`, unconditional** (Theorem 5.2 at `X = ℍ³`): for a smooth
+compactly supported target `f` on the ball and a point `x` of the ball,
+
+`S[γ_{f,ρ}](x) = ⦅σ,ρ⦆₁ f(x)`
+
+with the Helgason--Fourier inversion formula of `ℍ³` supplied by
+`HyperbolicSpace.hasInversion_of_finrank_eq_three`: the Weyl-group constant is `|W| = 4` and the
+`c`-function is `c(λ) = π/(iλ)`, so the inversion density is `λ²/(4π²)`, all in the normalization
+of `LeanRidgelet.ToMathlib.LieGroup.Hyperbolic` (`dλ` Lebesgue, boundary measure of mass one).
+This is the first of the article's Case III examples to close with nothing assumed. -/
+theorem fs_hyperbolic_reconstruction_of_finrank_eq_three (h3 : Module.finrank ℝ E = 3)
+    (Fσ Fρ : ℝ → ℂ) {f : E → ℂ} (hf : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f)
+    (hsupp : HasCompactSupport f) (hball : tsupport f ⊆ HyperbolicSpace.poincareBall E) {x : E}
+    (hx : x ∈ HyperbolicSpace.poincareBall E) :
+    hyperbolicFourierExpression E Fσ
+        (separationOfVariables (HyperbolicSpace.helgasonFourier f)
+          (SymmetricSpace.plancherelDensity 4 fun t : ℝ => HyperbolicSpace.cFunction E t) Fρ) x
+      = fourierSlicePairing 1 Fσ Fρ * f x :=
+  fs_hyperbolic_reconstruction_of_inversion Fσ Fρ 4 _ f
+    (HyperbolicSpace.hasInversion_of_finrank_eq_three h3 hf hsupp hball) hx
+
+/-- The Helgason--Fourier inversion target of `FS.Targets` in dimension three, proved: the
+witnesses are `|W| = 4` and the `c`-function `c(λ) = π/(iλ)` of the ball model. -/
+theorem fs_hyperbolicHelgasonInversion_of_finrank_eq_three (h3 : Module.finrank ℝ E = 3) :
+    ∃ (W : ℝ) (c : ℝ → ℂ), 0 < W ∧
+      ∀ f : E → ℂ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f → HasCompactSupport f →
+        tsupport f ⊆ HyperbolicSpace.poincareBall E →
+        HyperbolicSpace.HasInversion W c f :=
+  ⟨4, fun t : ℝ => HyperbolicSpace.cFunction E t, by norm_num,
+    fun _ hf hsupp hball => HyperbolicSpace.hasInversion_of_finrank_eq_three h3 hf hsupp hball⟩
 
 end LeanRidgelet
 

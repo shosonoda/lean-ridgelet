@@ -165,7 +165,7 @@ finite-output product irreducibility, conditional only on the scalar affine endp
 base reconstruction identity transports to the group-valued output.
 :::
 
-:::definition "ha_quadratic_feature" (lean := "LeanRidgelet.QuadraticParameter, LeanRidgelet.quadraticFeature, LeanRidgelet.quadraticParameterLinearEquiv, LeanRidgelet.quadraticArgument_invariant, LeanRidgelet.quadraticFeature_invariant, LeanRidgelet.quadraticParameterMulAction, LeanRidgelet.det_quadraticParameterLinearEquiv, LeanRidgelet.quadraticParameterJacobian, LeanRidgelet.quadraticParameterJacobian_cocycle, LeanRidgelet.quadraticParameter_group_map_eq_withDensity, LeanRidgelet.quadraticParameterLpUnitaryRepresentation, LeanRidgelet.quadraticRelativeMeasure, LeanRidgelet.quadraticRelativeParameterLpUnitaryRepresentation, LeanRidgelet.quadraticRelativeBochnerSynthesis_intertwines, LeanRidgelet.quadraticRelativeBochnerRidgelet_intertwines, LeanRidgelet.quadratic_reconstruction") (uses := "ha_joint_equivariance, ha_main_reconstruction")
+:::definition "ha_quadratic_feature" (lean := "LeanRidgelet.QuadraticParameter, LeanRidgelet.quadraticFeature, LeanRidgelet.quadraticParameterLinearEquiv, LeanRidgelet.quadraticArgument_invariant, LeanRidgelet.quadraticFeature_invariant, LeanRidgelet.quadraticParameterMulAction, LeanRidgelet.det_quadraticParameterLinearEquiv, LeanRidgelet.quadraticParameterJacobian, LeanRidgelet.quadraticParameterJacobian_cocycle, LeanRidgelet.quadraticParameter_group_map_eq_withDensity, LeanRidgelet.quadraticParameterLpUnitaryRepresentation, LeanRidgelet.quadraticRelativeMeasure, LeanRidgelet.quadraticRelativeParameterLpUnitaryRepresentation, LeanRidgelet.quadraticRelativeBochnerSynthesis_intertwines, LeanRidgelet.quadraticRelativeBochnerRidgelet_intertwines, LeanRidgelet.quadratic_reconstruction, LeanRidgelet.quadraticFixedShapeConstant, LeanRidgelet.quadratic_fixedShape_reconstruction, LeanRidgelet.quadratic_fixedShape_reconstruction_self") (uses := "ha_joint_equivariance, ha_main_reconstruction")
 *Section 7.* A quadratic form followed by an arbitrary activation, with symmetric coefficients
 represented as self-adjoint continuous endomorphisms. The parameter action of the affine group is
 linear, the scalar argument of the activation is invariant under the data and parameter actions
@@ -178,6 +178,15 @@ the determinant of the symmetric coefficient, which restores the balance the qua
 identities need; with it the synthesis and ridgelet identities hold in their untwisted form, and
 Schur's lemma applied to the proved irreducibility of the data representation gives the
 reconstruction scalar and the right inverse. Boundedness of the two operators is the one input.
+The endpoint with an activation fixed in advance is proved with the shape matrix fixed, a deviation
+from the article: for a self-adjoint invertible `A`, parameters the center and the level with
+Lebesgue measure, and bounded integrable profiles with finite admissibility integrals, the ridgelet
+transform is bounded, the synthesis operator is its adjoint, and
+$`S_\sigma R_\psi=c_A(\sigma,\psi)\,\mathrm{id}` with
+$`c_A(\sigma,\psi)=\int\mathcal F\sigma(\zeta)\overline{\mathcal F\psi(\zeta)}\,\pi^m/(|2\pi\zeta|^m|\det A|)\,d\zeta`,
+a positive real number for a common nonzero profile. The full-affine-parameter form was withdrawn
+because the analysis transform has infinite parameter energy against the relatively invariant
+measure; the detail page explains why.
 :::
 
 Section 8 discusses scope and consequences and adds no numbered formal target.

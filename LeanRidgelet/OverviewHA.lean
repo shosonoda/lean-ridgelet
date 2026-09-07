@@ -76,7 +76,13 @@ through `LeanRidgelet.HA`, whose module documentation records their Lean depende
   additive Haar measure the two representations are not balanced, and no pair of intertwiners can be
   built. The reconstruction endpoint follows from bounded intertwiners by Schur, and the
   reconstruction scalar is named, computed by any probe, and shown to be nonzero as soon as one
-  datum has nonzero image. Section 8 contains no additional formal target.
+  datum has nonzero image. The endpoint with an activation fixed in advance and an explicit
+  constant is proved at a **fixed shape matrix** (`HA.QuadraticFixedShape`): for a self-adjoint
+  invertible `A`, parameters the center and the level, and bounded integrable admissible profiles,
+  the bounded ridgelet transform exists, the synthesis operator is its adjoint, and
+  `S_σ R_ψ = c_A(σ, ψ) · id` with `c_A(σ, ψ) = ∫ 𝓕σ(ζ) conj(𝓕ψ(ζ)) π^m / (|2πζ|^m |det A|) dζ`,
+  a positive real number for a common nonzero profile. See *Deviations from the article* for why
+  the shape matrix is fixed. Section 8 contains no additional formal target.
 
 The Euclidean bounded synthesis and ridgelet maps used by the examples are reused from the L2
 theory through `HA.L2Bridge`; the HA development does not duplicate their boundedness proof.
@@ -92,8 +98,8 @@ what remains there is its instantiation at concrete features. The Mackey route s
 input needed for Appendix E, and the Folland-6.29 measurable-lift step above completes it, so no
 proof root remains there.
 
-Appendix D is the one place where the formalization has to depart from the article, and the last
-remaining proof root of the whole track is there. Its Hilbert--Schmidt criterion is proved in
+Appendix D is the one place where the formalization has to depart from the article; since
+2026-09-08 the track has no proof root at all. Its Hilbert--Schmidt criterion is proved in
 general form — a square-integrable kernel gives a bounded operator on `L²` — and instantiated for
 the quadratic feature both for the feature itself (condition T2) and for the composite kernel alone
 (condition T1). **Neither can give universality.** A square-integrable kernel makes the operator
@@ -114,19 +120,24 @@ equivariant endomorphism the Schur step consumes. A Plancherel description ident
 frequency-weighted space the other route would have built, so the choice between the two was a
 choice of which side to make the invariance visible on, not a choice of space.
 
-The single remaining placeholder is the existence of an admissible pair of features leaving the
-composite nonvanishing — the article's admissibility constant. It is stated as an existence over
-pairs, since for a fixed pair it is false: the zero synthesis feature satisfies both bounds and
-annihilates every datum. Its content is not a difficulty about the activation. The activation enters
-only through its Fourier transform away from the origin, where polynomials are invisible, which is
-why the article works in Lizorkin distributions; so the rectified linear unit has no zero-set
-obstruction, its transform being `-ζ⁻²` there. Its pole and its growth were the whole difficulty and
-`HA.QuadraticSecondDifference` removes them, a second difference being a bounded multiplier with a
-double zero — a finite combination of translations, so it crosses the integral by translation
-invariance alone — and carrying the unit to a hat function, whose transform is an explicit Fejér
-kernel. What is unknown is the geometry: the weight `|ζ|^{-m}` in the L1 admissibility constant
-comes from the feature's level sets being hyperplanes, and the analogue of that weight for quadrics
-is what the placeholder is asking for.
+The admissibility statement that route left open — the existence of a pair of features
+satisfying both bounds and leaving the composite nonvanishing — was withdrawn on 2026-09-08 rather
+than proved. Completing the square (`HA.QuadraticPositiveCone`) makes the feature family at a fixed
+coefficient the translates and level shifts of one profile, and the energy identity of that family
+(`ToMathlib.QuadraticLevelShift`, built on the unitarity of the chirp convolution in
+`ToMathlib.QuadraticChirp`) evaluates the parameter-`L²` energy of the analysis transform at each
+coefficient `A` exactly: `(∫ ‖𝓕ψ‖² π^m / (|2πζ|^m |det A|) dζ) ‖f‖²`. The geometric weight is
+the hyperplane weight `|ζ|^{-m}` again, and the coefficient enters only through `|det A|⁻¹`; but
+against the relatively invariant measure the coefficient marginal is the invariant measure of the
+cone of shape matrices, whose mass is infinite, so no nonzero bounded integrable analysis feature
+satisfies the analysis bound. What fails is the dilation direction of the parameter group, exactly
+as a representation that is not square-integrable has no admissible vector. The true endpoint is
+the network with one shape matrix fixed, and `HA.QuadraticFixedShape` proves it with the explicit
+constant above, by the polarized energy identity — no Schur lemma is needed there, translation
+equivariance and the chirp computation making the composite a Fourier multiplier that is constant
+in the frequency. The second-difference reduction of the rectified linear unit to a hat function
+(`HA.QuadraticSecondDifference`) is kept; combining it with the fixed-shape endpoint is future
+work.
 
 The Blueprint part `ha` has been published since 2026-08-19, with the child pages `overview-ha`,
 `ha-representations`, `ha-affine`, `ha-architectures`, and `ha-quadratic`. This overview contains no
@@ -145,5 +156,14 @@ determinant on symmetric coefficients is computed where the balance needs it, so
 and a bounded extension of their pointwise composite are exposed as separate APIs, matching the two
 possible readings of the article's boundedness hypothesis. The intermediate coefficient space of the
 Appendix D route is not in the article at all; it is what the L1 and L2 theories do, transported to
-this parameter space.
+this parameter space. The Section 7 endpoint with an activation fixed in advance is stated with a
+fixed shape matrix `A`, the parameters being the center and the level with Lebesgue measure, rather
+than over the full affine parameter `(A, b, c)` with the relatively invariant measure: the
+fixed-coefficient energy identity shows the analysis transform has infinite parameter-`L²` energy
+against that measure for every nonzero bounded integrable profile, so the full-parameter statement
+has no bounded ridgelet transform to speak of, while the fixed-shape statement is true with the
+constant `c_A(σ, ψ) = ∫ 𝓕σ(ζ) conj(𝓕ψ(ζ)) π^m / (|2πζ|^m |det A|) dζ`. The reconstruction there
+is stated through the adjoint synthesis operator; the pointwise synthesis integral of the analysis
+transform need not converge absolutely, and its identity is proved under that convergence as a
+hypothesis.
 -/

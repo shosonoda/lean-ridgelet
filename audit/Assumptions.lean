@@ -38,9 +38,10 @@ private def permittedAxioms : NameSet :=
 2026-08-15 it contains no placeholder, Folland Lemma 6.29 having been the last one, so
 regular-section density, the operator-theoretic remainder of 6.28, Theorem 6.39, Lemma 6.30's
 inducing-fiber correspondence, the one-dimensional fiber classification, and the Mathlib-general
-Fourier-character form of Theorem 4.44 are all unconditional. The one entry below is from the
-Appendix D route of the Section 7 quadratic example, opened after that date: the admissibility
-constant of a pair of quadratic features, whose content is the geometric weight for quadrics.
+Fourier-character form of Theorem 4.44 are all unconditional. The HA theory has had no entry at all
+since 2026-09-08, when the admissibility placeholder of the Section 7 quadratic example was
+withdrawn -- the fixed-coefficient energy identity showed it to be false as stated -- and the
+Section 7 endpoint was restated and proved at a fixed shape matrix.
 
 Built by folding `NameSet.insert` over a flat list so that adding or removing an entry is a
 single-line edit with no parenthesis bookkeeping. -/
@@ -52,18 +53,19 @@ private def permittedSorryDeclarations : NameSet :=
      ``LeanRidgelet.l2_proposition_two_exact_finite_null_relations,
      ``LeanRidgelet.fs_svdJacobian,
      ``LeanRidgelet.fs_hyperbolicHelgasonInversion,
-     ``LeanRidgelet.fs_spdHelgasonInversion,
-     ``LeanRidgelet.exists_quadraticAdmissiblePair]
+     ``LeanRidgelet.fs_spdHelgasonInversion]
 
 /-- Completed proof terms that intentionally expose a paper-facing consequence of a named
 placeholder. Keep this separate from `permittedSorryDeclarations`: entries here must contain no
 source-level `sorry`, and each one must be a short derivation from a listed root placeholder.
 
-Empty since 2026-08-15: the affine irreducibility chain that used to be listed here now depends on
-no placeholder, and every one of its members is checked by an `assert_no_sorry` below. -/
+Empty since 2026-09-08. The affine irreducibility chain that used to be listed here depends on no
+placeholder since 2026-08-15, and the quadratic endpoint `quadratic_reconstruction_nonzero` that
+was listed from 2026-08-19 was removed together with its root on 2026-09-08; every member of the
+former is checked by an `assert_no_sorry` below, and the fixed-shape endpoint that replaced the
+latter is checked the same way. -/
 private def permittedSorryDependents : NameSet :=
-  List.foldl NameSet.insert ∅
-    [``LeanRidgelet.quadratic_reconstruction_nonzero]
+  List.foldl NameSet.insert ∅ []
 
 /-- Reviewed proposition-valued fields of project-defined structures and classes.
 
@@ -324,6 +326,35 @@ assert_no_sorry LeanRidgelet.inner_quadraticReconstruction
 assert_no_sorry LeanRidgelet.quadratic_reconstruction_nonzero_of_apply_ne_zero
 assert_no_sorry LeanRidgelet.QuadraticAnalysisBound
 assert_no_sorry LeanRidgelet.QuadraticSynthesisBound
+assert_no_sorry LeanRidgelet.QuadraticFixedShapeParameter
+assert_no_sorry LeanRidgelet.quadraticFixedShapeFeature
+assert_no_sorry LeanRidgelet.quadraticFixedShapeEmbedding
+assert_no_sorry LeanRidgelet.quadraticVectorFeature_quadraticFixedShapeEmbedding
+assert_no_sorry LeanRidgelet.quadraticFixedShapeEnergy
+assert_no_sorry LeanRidgelet.quadraticFixedShapeConstant
+assert_no_sorry LeanRidgelet.quadraticFixedShapeConstant_self
+assert_no_sorry LeanRidgelet.quadraticFixedShapeEnergy_pos
+assert_no_sorry LeanRidgelet.quadraticFixedShapeConstant_self_pos
+assert_no_sorry LeanRidgelet.lintegral_enorm_bochnerRidgelet_quadraticFixedShapeFeature_sq
+assert_no_sorry LeanRidgelet.memLp_two_bochnerRidgelet_quadraticFixedShapeFeature
+assert_no_sorry LeanRidgelet.integral_inner_bochnerRidgelet_quadraticFixedShapeFeature
+assert_no_sorry LeanRidgelet.integral_inner_bochnerSynthesis_bochnerRidgelet_quadraticFixedShapeFeature
+assert_no_sorry LeanRidgelet.bochnerSynthesis_bochnerRidgelet_quadraticFixedShapeFeature_ae_eq
+assert_no_sorry LeanRidgelet.quadraticFixedShapeRidgelet
+assert_no_sorry LeanRidgelet.norm_quadraticFixedShapeRidgeletLinearMap
+assert_no_sorry LeanRidgelet.quadraticFixedShapeRidgelet_apply_ae
+assert_no_sorry LeanRidgelet.quadratic_fixedShape_reconstruction_of_ae_eq
+assert_no_sorry LeanRidgelet.quadratic_fixedShape_reconstruction
+assert_no_sorry LeanRidgelet.inner_quadraticFixedShapeRidgelet
+assert_no_sorry LeanRidgelet.quadratic_fixedShape_rightInverse
+assert_no_sorry LeanRidgelet.quadratic_fixedShape_reconstruction_self
+assert_no_sorry MeasureTheory.integral_integral_mul_cexp_quadratic_mul_conj
+assert_no_sorry MeasureTheory.integral_integral_quadraticLevelShift_mul_conj
+assert_no_sorry MeasureTheory.integral_quadraticLevelShift_mul_conj
+assert_no_sorry MeasureTheory.memLp_two_quadraticLevelShift
+assert_no_sorry Real.fourierIntegral_conj
+assert_no_sorry MeasureTheory.Lp.integrableSubmodule
+assert_no_sorry MeasureTheory.Lp.denseRange_integrableSubmodule_subtypeL
 assert_no_sorry LeanRidgelet.affineData_quasiUnitaryPullbackAction_congr_ae
 assert_no_sorry LeanRidgelet.quadraticRelative_quasiRegularAction_congr_ae
 assert_no_sorry LeanRidgelet.quadraticSynthesisKernel
@@ -1014,6 +1045,7 @@ assert_no_sorry LeanRidgelet.affineDataLpUnitaryRepresentation_isTopologicallyIr
 #print axioms LeanRidgelet.l2_theorem_five_normalized_finite_width_approximation
 #print axioms LeanRidgelet.l2_corollary_one_discretizable_ridgelet_null_elements
 #print axioms LeanRidgelet.l2_proposition_two_exact_finite_null_relations
-#print axioms LeanRidgelet.quadratic_reconstruction_nonzero
+#print axioms LeanRidgelet.quadratic_fixedShape_reconstruction
+#print axioms LeanRidgelet.quadratic_fixedShape_reconstruction_self
 
 end LeanRidgelet.Audit

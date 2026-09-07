@@ -368,9 +368,16 @@ pole
 at the origin, and correspondingly `|c(λ)|^{-2}` vanishes there.
 
 The test functions are the smooth ones compactly supported inside the ball, which is `𝒟(X)` for the
-ball model; that is the class Helgason's Theorem 1.3, Ch. III states the formula for. -/
+ball model; that is the class Helgason's Theorem 1.3, Ch. III states the formula for. The formula
+is asserted at the points of the ball, since outside the ball the composite distance of the model
+is junk and the formula is false there (see `HyperbolicSpace.HasInversion`).
+
+In dimension three the target is proved, `fs_hyperbolicHelgasonInversion_of_finrank_eq_three`,
+with `|W| = 4` and `c(λ) = π/(iλ)` in the normalization of the ball model; the hypothesis
+`Module.finrank ℝ E ≠ 3` records that what remains is every other dimension. -/
 theorem fs_hyperbolicHelgasonInversion (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E] :
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]
+    (_hm : Module.finrank ℝ E ≠ 3) :
     ∃ (W : ℝ) (c : ℝ → ℂ), 0 < W ∧
       ∀ f : E → ℂ, ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f → HasCompactSupport f →
         tsupport f ⊆ HyperbolicSpace.poincareBall E →

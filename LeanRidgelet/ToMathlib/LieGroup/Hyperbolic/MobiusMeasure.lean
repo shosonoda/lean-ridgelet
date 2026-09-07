@@ -97,12 +97,15 @@ theorem differentiable_mobiusNum (a : E) : Differentiable ℝ (mobiusNum a) := b
   unfold mobiusNum
   exact ((differentiable_const _).smul hsub).sub (hnsq.smul (differentiable_const a))
 
-theorem differentiableAt_mobius {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) :
+theorem differentiableAt_mobius_of_ne {x a : E} (hB : mobiusBracketSq x a ≠ 0) :
     DifferentiableAt ℝ (mobius a) x := by
-  have hB : mobiusBracketSq x a ≠ 0 := mobiusBracketSq_ne_zero hx ha
   unfold mobius
   exact (((differentiable_mobiusBracketSq a).differentiableAt).inv hB).smul
     ((differentiable_mobiusNum a).differentiableAt)
+
+theorem differentiableAt_mobius {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) :
+    DifferentiableAt ℝ (mobius a) x :=
+  differentiableAt_mobius_of_ne (mobiusBracketSq_ne_zero hx ha)
 
 /-! ## The conformal factor -/
 
@@ -110,29 +113,35 @@ theorem differentiableAt_mobius {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1
 which `φ_a` scales lengths at `x`. -/
 def mobiusFactor (a x : E) : ℝ := (1 - ‖a‖ ^ 2) / mobiusBracketSq x a
 
+theorem mobiusFactor_pos_of_mul_lt {x a : E} (hx : ‖x‖ * ‖a‖ < 1) (ha : ‖a‖ < 1) :
+    0 < mobiusFactor a x :=
+  div_pos (one_sub_norm_sq_pos ha) (mobiusBracketSq_pos_of_mul_lt hx)
+
 theorem mobiusFactor_pos {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) : 0 < mobiusFactor a x :=
-  div_pos (one_sub_norm_sq_pos ha) (mobiusBracketSq_pos hx ha)
+  mobiusFactor_pos_of_mul_lt (norm_mul_norm_lt_one hx ha) ha
 
 /-- The conformal distortion identity written with the factor: the squared distance between images
 is `λ(x)λ(y)` times the squared distance between the points. -/
-theorem norm_sq_mobius_sub_eq_mul {x y a : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 1) (ha : ‖a‖ < 1) :
+theorem norm_sq_mobius_sub_eq_mul_of_ne {x y a : E} (hBx : mobiusBracketSq x a ≠ 0)
+    (hBy : mobiusBracketSq y a ≠ 0) :
     ‖mobius a x - mobius a y‖ ^ 2 = mobiusFactor a x * mobiusFactor a y * ‖x - y‖ ^ 2 := by
-  have hBx : mobiusBracketSq x a ≠ 0 := mobiusBracketSq_ne_zero hx ha
-  have hBy : mobiusBracketSq y a ≠ 0 := mobiusBracketSq_ne_zero hy ha
-  rw [norm_sq_mobius_sub hx hy ha, mobiusFactor, mobiusFactor]
+  rw [norm_sq_mobius_sub_of_ne hBx hBy, mobiusFactor, mobiusFactor]
   field_simp
+
+theorem norm_sq_mobius_sub_eq_mul {x y a : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 1) (ha : ‖a‖ < 1) :
+    ‖mobius a x - mobius a y‖ ^ 2 = mobiusFactor a x * mobiusFactor a y * ‖x - y‖ ^ 2 :=
+  norm_sq_mobius_sub_eq_mul_of_ne (mobiusBracketSq_ne_zero hx ha) (mobiusBracketSq_ne_zero hy ha)
 
 /-! ## The derivative scales norms -/
 
 /-- **`‖Dφ_a(x)v‖ = λ(x)‖v‖`.** The derivative is not computed: the slope of `φ_a` along the line
 through `x` in direction `v` has squared norm `λ(x)λ(x+tv)‖v‖²` for every small `t ≠ 0`, by the
 conformal distortion identity, and both sides converge as `t → 0`. -/
-theorem norm_fderiv_mobius_apply {x a : E} (hx : ‖x‖ < 1) (ha : ‖a‖ < 1) (v : E) :
-    ‖fderiv ℝ (mobius a) x v‖ = mobiusFactor a x * ‖v‖ := by
-  have hx' : ‖x‖ ≤ 1 := le_of_lt hx
-  have hBne : mobiusBracketSq x a ≠ 0 := mobiusBracketSq_ne_zero hx' ha
+theorem norm_fderiv_mobius_apply_of_mul_lt {x a : E} (hx : ‖x‖ * ‖a‖ < 1) (ha : ‖a‖ < 1)
+    (v : E) : ‖fderiv ℝ (mobius a) x v‖ = mobiusFactor a x * ‖v‖ := by
+  have hBne : mobiusBracketSq x a ≠ 0 := (mobiusBracketSq_pos_of_mul_lt hx).ne'
   have hdiff : HasFDerivAt (mobius a) (fderiv ℝ (mobius a) x) x :=
-    (differentiableAt_mobius hx' ha).hasFDerivAt
+    (differentiableAt_mobius_of_ne hBne).hasFDerivAt
   have hline : HasDerivAt (fun t : ℝ => x + t • v) v 0 := by
     have h : HasDerivAt (fun t : ℝ => t • v) v 0 := by
       simpa using (hasDerivAt_id (0 : ℝ)).smul_const v
@@ -145,10 +154,9 @@ theorem norm_fderiv_mobius_apply {x a : E} (hx : ‖x‖ < 1) (ha : ‖a‖ < 1)
   have hslope := hasDerivAt_iff_tendsto_slope.1 hcurve
   have hsq : Tendsto (fun t : ℝ => ‖slope (fun s : ℝ => mobius a (x + s • v)) 0 t‖ ^ 2)
       (𝓝[≠] (0 : ℝ)) (𝓝 (‖fderiv ℝ (mobius a) x v‖ ^ 2)) := hslope.norm.pow 2
-  have hnear : ∀ᶠ t : ℝ in 𝓝 (0 : ℝ), ‖x + t • v‖ ≤ 1 := by
-    have hcont : ContinuousAt (fun t : ℝ => ‖x + t • v‖) 0 := by fun_prop
-    have h := hcont.eventually_lt continuousAt_const (by simpa using hx)
-    exact h.mono fun t ht => le_of_lt ht
+  have hnear : ∀ᶠ t : ℝ in 𝓝 (0 : ℝ), ‖x + t • v‖ * ‖a‖ < 1 := by
+    have hcont : ContinuousAt (fun t : ℝ => ‖x + t • v‖ * ‖a‖) 0 := by fun_prop
+    exact hcont.eventually_lt continuousAt_const (by simpa using hx)
   have hEq : ∀ᶠ t : ℝ in 𝓝[≠] (0 : ℝ),
       ‖slope (fun s : ℝ => mobius a (x + s • v)) 0 t‖ ^ 2
         = mobiusFactor a x * mobiusFactor a (x + t • v) * ‖v‖ ^ 2 := by
@@ -160,7 +168,7 @@ theorem norm_fderiv_mobius_apply {x a : E} (hx : ‖x‖ < 1) (ha : ‖a‖ < 1)
     have hv : ‖x + t • v - x‖ ^ 2 = t ^ 2 * ‖v‖ ^ 2 := by
       rw [add_sub_cancel_left, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
     rw [hslope_eq, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs,
-      norm_sq_mobius_sub_eq_mul hle hx' ha, hv]
+      norm_sq_mobius_sub_eq_mul_of_ne (mobiusBracketSq_pos_of_mul_lt hle).ne' hBne, hv]
     field_simp
   have hfacCont : Tendsto (fun t : ℝ => mobiusFactor a x * mobiusFactor a (x + t • v) * ‖v‖ ^ 2)
       (𝓝[≠] (0 : ℝ)) (𝓝 (mobiusFactor a x * mobiusFactor a x * ‖v‖ ^ 2)) := by
@@ -178,21 +186,25 @@ theorem norm_fderiv_mobius_apply {x a : E} (hx : ‖x‖ < 1) (ha : ‖a‖ < 1)
     have := tendsto_nhds_unique (hsq.congr' hEq) hfacCont
     rw [this]; ring
   have hnn : 0 ≤ mobiusFactor a x * ‖v‖ := by
-    have := mobiusFactor_pos hx' ha
+    have := mobiusFactor_pos_of_mul_lt hx ha
     positivity
   nlinarith [norm_nonneg (fderiv ℝ (mobius a) x v), hnn, hlim]
+
+theorem norm_fderiv_mobius_apply {x a : E} (hx : ‖x‖ < 1) (ha : ‖a‖ < 1) (v : E) :
+    ‖fderiv ℝ (mobius a) x v‖ = mobiusFactor a x * ‖v‖ :=
+  norm_fderiv_mobius_apply_of_mul_lt (norm_mul_norm_lt_one hx.le ha) ha v
 
 /-! ## Conformality and the Jacobian -/
 
 /-- The derivative of `φ_a` is a conformal linear map: it scales inner products by `λ(x)²`, which
 follows from the norms by polarization. -/
-theorem isConformalMap_fderiv_mobius {x a : E} (hx : ‖x‖ < 1) (ha : ‖a‖ < 1) :
+theorem isConformalMap_fderiv_mobius_of_mul_lt {x a : E} (hx : ‖x‖ * ‖a‖ < 1) (ha : ‖a‖ < 1) :
     IsConformalMap (fderiv ℝ (mobius a) x) := by
-  have hfac : 0 < mobiusFactor a x := mobiusFactor_pos (le_of_lt hx) ha
+  have hfac : 0 < mobiusFactor a x := mobiusFactor_pos_of_mul_lt hx ha
   refine (isConformalMap_iff _).2 ⟨mobiusFactor a x ^ 2, by positivity, fun u w => ?_⟩
   have hnorm : ∀ z : E, ‖fderiv ℝ (mobius a) x z‖ ^ 2 = mobiusFactor a x ^ 2 * ‖z‖ ^ 2 := by
     intro z
-    rw [norm_fderiv_mobius_apply hx ha z]
+    rw [norm_fderiv_mobius_apply_of_mul_lt hx ha z]
     ring
   have hadd : fderiv ℝ (mobius a) x u + fderiv ℝ (mobius a) x w
       = fderiv ℝ (mobius a) x (u + w) := (map_add _ _ _).symm
@@ -204,26 +216,37 @@ theorem isConformalMap_fderiv_mobius {x a : E} (hx : ‖x‖ < 1) (ha : ‖a‖ 
     hnorm (u + w), hnorm u, hnorm w]
   ring
 
-/-- **The Jacobian of the Möbius transformation**, `|det Dφ_a(x)| = λ(x)^m`.
+theorem isConformalMap_fderiv_mobius {x a : E} (hx : ‖x‖ < 1) (ha : ‖a‖ < 1) :
+    IsConformalMap (fderiv ℝ (mobius a) x) :=
+  isConformalMap_fderiv_mobius_of_mul_lt (norm_mul_norm_lt_one hx.le ha) ha
+
+/-- **The Jacobian of the Möbius transformation**, `|det Dφ_a(x)| = λ(x)^m`, on the neighbourhood
+`‖x‖‖a‖ < 1` of the closed ball.
 
 The derivative is `λ(x)` times a linear isometry; a linear isometry has `normDet` one, and scaling
 multiplies `normDet` by the `m`-th power of the modulus of the scalar. -/
-theorem abs_det_fderiv_mobius [FiniteDimensional ℝ E] [Nontrivial E] {x a : E} (hx : ‖x‖ < 1)
-    (ha : ‖a‖ < 1) :
+theorem abs_det_fderiv_mobius_of_mul_lt [FiniteDimensional ℝ E] [Nontrivial E] {x a : E}
+    (hx : ‖x‖ * ‖a‖ < 1) (ha : ‖a‖ < 1) :
     |(fderiv ℝ (mobius a) x).det| = mobiusFactor a x ^ Module.finrank ℝ E := by
-  obtain ⟨c, hc, li, hli⟩ := isConformalMap_fderiv_mobius hx ha
+  obtain ⟨c, hc, li, hli⟩ := isConformalMap_fderiv_mobius_of_mul_lt hx ha
   obtain ⟨v, hv⟩ := exists_ne (0 : E)
   have hvpos : 0 < ‖v‖ := norm_pos_iff.2 hv
   have hcv : |c| = mobiusFactor a x := by
     have h1 : ‖fderiv ℝ (mobius a) x v‖ = |c| * ‖v‖ := by
       rw [hli]
       simp [norm_smul, Real.norm_eq_abs]
-    have h2 := norm_fderiv_mobius_apply hx ha v
+    have h2 := norm_fderiv_mobius_apply_of_mul_lt hx ha v
     exact mul_right_cancel₀ (ne_of_gt hvpos) (h1.symm.trans h2)
   have hdet : ((fderiv ℝ (mobius a) x : E →ₗ[ℝ] E)) = c • li.toLinearMap := by
     rw [hli]; rfl
   rw [ContinuousLinearMap.det, ← LinearMap.normDet_eq_abs_det, hdet,
     LinearMap.normDet_smul, li.normDet_eq_one, mul_one, Real.norm_eq_abs, hcv]
+
+/-- **The Jacobian of the Möbius transformation** on the open ball, `|det Dφ_a(x)| = λ(x)^m`. -/
+theorem abs_det_fderiv_mobius [FiniteDimensional ℝ E] [Nontrivial E] {x a : E} (hx : ‖x‖ < 1)
+    (ha : ‖a‖ < 1) :
+    |(fderiv ℝ (mobius a) x).det| = mobiusFactor a x ^ Module.finrank ℝ E :=
+  abs_det_fderiv_mobius_of_mul_lt (norm_mul_norm_lt_one hx.le ha) ha
 
 /-! ## Invariance of the measure -/
 

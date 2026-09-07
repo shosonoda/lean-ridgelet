@@ -12,15 +12,15 @@ public import LeanRidgelet.ToMathlib.PositiveDefiniteOperator
 # The positive-definite cone of quadratic parameters
 
 This file carries the first step of the admissibility computation for the quadratic-form network
-of Section 7 of arXiv:2405.13682, whose remaining open statement is
-`LeanRidgelet.exists_quadraticAdmissiblePair`.  That statement asks for a pair of features whose
-composite is nonvanishing on some datum, and the composite over the whole nondegenerate locus is a
-sum over the signature classes of the symmetric coefficient, each of which is invariant under the
-parameter action.  The definite classes are where the level sets of the feature are ellipsoids and
-the composite is a genuine radial convolution; the indefinite ones involve oscillatory phases and a
-different analysis.  The route recorded for the admissibility constant therefore restricts the
-parameter measure to the **positive-definite cone** first, and this file shows that the
-restriction costs nothing: the cone is measurable and invariant under the parameter action, so the
+of Section 7 of arXiv:2405.13682.  The admissibility statement of that computation asked for a
+pair of features whose composite is nonvanishing on some datum, and the composite over the whole
+nondegenerate locus is a sum over the signature classes of the symmetric coefficient, each of which
+is invariant under the parameter action.  The definite classes are where the level sets of the
+feature are ellipsoids and the composite is a genuine radial convolution; the indefinite ones
+involve oscillatory phases and a different analysis.  The route recorded for the admissibility
+constant therefore restricts the parameter measure to the **positive-definite cone** first, and
+this file shows that the restriction costs nothing: the cone is measurable and invariant under the
+parameter action, so the
 restricted measure has the same balance, the same unitary representation, the same intertwining
 identities, and the same factorization over the constant coefficient as the unrestricted one.
 
@@ -48,13 +48,18 @@ identities, and the same factorization over the constant coefficient as the unre
   (`LeanRidgelet.quadraticVectorFeature_eq_quadraticProfile`).  This is the form in which the
   composite at a fixed coefficient becomes a Fourier multiplier.
 
-## What this does not do
+## Where this leads
 
-It does not rewrite the downstream pipeline -- the intermediate coefficient space, the bounds and
-the endpoint of `LeanRidgelet.HA.QuadraticNonzero` -- over the cone measure.  Those are stated for
-`LeanRidgelet.quadraticRelativeMeasure`, and every property of that measure they consume is proved
-here for the cone measure as well, so the substitution is mechanical when the admissibility
-computation is ready to be assembled.
+The second step, the energy identity at a fixed coefficient
+(`MeasureTheory.lintegral_lintegral_enorm_quadraticLevelShift_sq`), showed that the analysis
+transform is not square-integrable against the relatively invariant measure, on the cone or on any
+signature class, so the admissibility statement over the full parameter space was withdrawn and
+the endpoint of Section 7 is stated at a fixed shape matrix in
+`LeanRidgelet.HA.QuadraticFixedShape`; the completed square of this file is what identifies that
+network with the slice of the Section 7 network at the coefficient.  The downstream pipeline of
+`LeanRidgelet.HA.QuadraticNonzero` is not rewritten over the cone measure: every property of the
+relatively invariant measure it consumes is proved here for the cone measure as well, so the
+substitution would be mechanical.
 -/
 
 @[expose] public section

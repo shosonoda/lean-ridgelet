@@ -111,13 +111,14 @@ The current boundary is recorded in [`audit/Assumptions.lean`](audit/Assumptions
 - **Fourier slice:** three named targets remain: the SVD Jacobian and Helgason--Fourier inversion
   on real hyperbolic space and the space of positive definite matrices. The conditional
   reconstruction theorems are proved independently of these placeholders.
-- **Harmonic analysis:** the remaining named target is the existence of a quadratic admissible
-  pair, `exists_quadraticAdmissiblePair`; `quadratic_reconstruction_nonzero` depends on it.
-  The adjoint reconstruction route is proved under its explicit boundedness, equivariance,
-  irreducibility, and nonzero-transform hypotheses. It does not settle admissibility for an
-  activation fixed in advance.
+- **Harmonic analysis:** no named target remains. The adjoint reconstruction route is proved
+  under its explicit boundedness, equivariance, irreducibility, and nonzero-transform hypotheses,
+  and the Section 7 quadratic-form endpoint with an activation fixed in advance is proved at a
+  fixed shape matrix (`quadratic_fixedShape_reconstruction`), with the explicit constant
+  `∫ 𝓕σ(ζ) conj(𝓕ψ(ζ)) π^m / (|2πζ|^m |det A|) dζ`; the full-affine-parameter form was
+  withdrawn because the analysis transform has infinite parameter energy there.
 
-Thus the allowlist currently contains **eight unfinished proof roots** and one named dependent
+Thus the allowlist currently contains **seven unfinished proof roots** and no dependent
 endpoint. The audit rejects unlisted uses of `sorryAx`, source-level project axioms, and
 unreviewed proposition-valued fields in project structures and typeclasses. Other declarations
 may use the standard classical axioms `propext`, `Quot.sound`, and `Classical.choice`.

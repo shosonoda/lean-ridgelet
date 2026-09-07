@@ -36,6 +36,8 @@ of a quadratic profile produces a multiplier that is *constant* in the frequency
 * `MeasureTheory.integral_mul_cexp_quadratic_eq`: the pointwise identity above.
 * `MeasureTheory.lintegral_enorm_integral_mul_cexp_quadratic_sq`: the `L²` identity, for
   `f ∈ L¹ ∩ L²`.
+* `MeasureTheory.integral_integral_mul_cexp_quadratic_mul_conj`: its polarized form, the `L²`
+  inner product of the chirp convolutions of two functions in `L¹ ∩ L²`.
 -/
 
 @[expose] public section
@@ -43,7 +45,7 @@ of a quadratic profile produces a multiplier that is *constant* in the frequency
 noncomputable section
 
 open MeasureTheory FourierTransform Complex
-open scoped InnerProductSpace ENNReal Real
+open scoped InnerProductSpace ENNReal Real ComplexConjugate
 
 namespace MeasureTheory
 
@@ -140,5 +142,87 @@ theorem lintegral_enorm_integral_mul_cexp_quadratic_sq (A : E →L[ℝ] E) (hA :
         congr 1
         refine lintegral_congr fun y ↦ ?_
         rw [← ofReal_norm, hnorm, ofReal_norm]
+
+/-- **The polarized chirp identity.**  For `f, h ∈ L¹ ∩ L²` and `α ≠ 0`,
+`∫ (∫ f(y) e^{iα⟪x-y,A(x-y)⟫} dy) conj(∫ h(y) e^{iα⟪x-y,A(x-y)⟫} dy) dx
+  = π^m / (|α|^m |det A|) · ∫ f conj h`.
+The two unit phases cancel, and Parseval with the same linear change of variables as in
+`MeasureTheory.lintegral_enorm_integral_mul_cexp_quadratic_sq` finishes; no polarization identity
+is invoked. -/
+theorem integral_integral_mul_cexp_quadratic_mul_conj (A : E →L[ℝ] E) (hA : IsSelfAdjoint A)
+    (hdet : A.det ≠ 0) {α : ℝ} (hα : α ≠ 0) {f h : E → ℂ} (hf : Integrable f)
+    (hf2 : MemLp f 2 volume) (hh : Integrable h) (hh2 : MemLp h 2 volume) :
+    ∫ x, (∫ y, f y * cexp ((α * ⟪x - y, A (x - y)⟫_ℝ : ℝ) * I)) *
+        conj (∫ y, h y * cexp ((α * ⟪x - y, A (x - y)⟫_ℝ : ℝ) * I)) =
+      ((π ^ Module.finrank ℝ E / (|α| ^ Module.finrank ℝ E * |A.det|) : ℝ) : ℂ) *
+        ∫ y, f y * conj (h y) := by
+  set chirp : E → ℂ := fun y ↦ cexp ((α * ⟪y, A y⟫_ℝ : ℝ) * I) with hchirp
+  have hcont : Continuous chirp := by fun_prop
+  have hunit : ∀ y, ‖chirp y‖ = 1 := fun y ↦ Complex.norm_exp_ofReal_mul_I _
+  have hmulconj : ∀ y, chirp y * conj (chirp y) = 1 := fun y ↦ by
+    rw [RCLike.mul_conj, hunit]; simp
+  set f' : E → ℂ := fun y ↦ f y * chirp y with hf'
+  set h' : E → ℂ := fun y ↦ h y * chirp y with hh'
+  have hnormf : ∀ y, ‖f' y‖ = ‖f y‖ := fun y ↦ by simp only [hf', norm_mul, hunit, mul_one]
+  have hnormh : ∀ y, ‖h' y‖ = ‖h y‖ := fun y ↦ by simp only [hh', norm_mul, hunit, mul_one]
+  have hf'm : AEStronglyMeasurable f' volume :=
+    hf.aestronglyMeasurable.mul hcont.aestronglyMeasurable
+  have hh'm : AEStronglyMeasurable h' volume :=
+    hh.aestronglyMeasurable.mul hcont.aestronglyMeasurable
+  have hf'1 : Integrable f' := hf.mono hf'm (Filter.Eventually.of_forall fun y ↦ (hnormf y).le)
+  have hf'2 : MemLp f' 2 volume :=
+    hf2.of_le hf'm (Filter.Eventually.of_forall fun y ↦ (hnormf y).le)
+  have hh'1 : Integrable h' := hh.mono hh'm (Filter.Eventually.of_forall fun y ↦ (hnormh y).le)
+  have hh'2 : MemLp h' 2 volume :=
+    hh2.of_le hh'm (Filter.Eventually.of_forall fun y ↦ (hnormh y).le)
+  set L : E →ₗ[ℝ] E := (α / π) • (A : E →ₗ[ℝ] E) with hL
+  have hLdet : LinearMap.det L = (α / π) ^ Module.finrank ℝ E * A.det := by
+    rw [hL, LinearMap.det_smul]
+  have hLdet0 : LinearMap.det L ≠ 0 := by
+    rw [hLdet]
+    exact mul_ne_zero (pow_ne_zero _ (div_ne_zero hα Real.pi_ne_zero)) hdet
+  have hLmeas : Measurable L := L.continuous_of_finiteDimensional.measurable
+  have hcf : Continuous (𝓕 f') :=
+    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+      (by exact continuous_inner) hf'1
+  have hch : Continuous (𝓕 h') :=
+    VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
+      (by exact continuous_inner) hh'1
+  have hpt : ∀ x, (∫ y, f y * cexp ((α * ⟪x - y, A (x - y)⟫_ℝ : ℝ) * I)) *
+      conj (∫ y, h y * cexp ((α * ⟪x - y, A (x - y)⟫_ℝ : ℝ) * I)) =
+      𝓕 f' (L x) * conj (𝓕 h' (L x)) := by
+    intro x
+    rw [integral_mul_cexp_quadratic_eq A hA, integral_mul_cexp_quadratic_eq A hA, map_mul]
+    have hx := hmulconj x
+    simp only [hchirp] at hx
+    change (chirp x * 𝓕 f' (L x)) * (conj (chirp x) * conj (𝓕 h' (L x))) =
+      𝓕 f' (L x) * conj (𝓕 h' (L x))
+    calc (chirp x * 𝓕 f' (L x)) * (conj (chirp x) * conj (𝓕 h' (L x)))
+        = (chirp x * conj (chirp x)) * (𝓕 f' (L x) * conj (𝓕 h' (L x))) := by ring
+      _ = 𝓕 f' (L x) * conj (𝓕 h' (L x)) := by rw [hmulconj, one_mul]
+  have hconst : |(LinearMap.det L)⁻¹| =
+      π ^ Module.finrank ℝ E / (|α| ^ Module.finrank ℝ E * |A.det|) := by
+    rw [hLdet, abs_inv, abs_mul, abs_pow, abs_div, abs_of_pos Real.pi_pos, div_pow]
+    field_simp
+  calc ∫ x, (∫ y, f y * cexp ((α * ⟪x - y, A (x - y)⟫_ℝ : ℝ) * I)) *
+        conj (∫ y, h y * cexp ((α * ⟪x - y, A (x - y)⟫_ℝ : ℝ) * I))
+      = ∫ x, 𝓕 f' (L x) * conj (𝓕 h' (L x)) := integral_congr_ae (.of_forall hpt)
+    _ = ∫ ξ, 𝓕 f' ξ * conj (𝓕 h' ξ) ∂(volume.map L) := by
+        rw [integral_map hLmeas.aemeasurable]
+        exact (hcf.mul (RCLike.continuous_conj.comp hch)).aestronglyMeasurable
+    _ = ((|(LinearMap.det L)⁻¹| : ℝ) : ℂ) * ∫ ξ, 𝓕 f' ξ * conj (𝓕 h' ξ) := by
+        rw [Measure.map_linearMap_addHaar_eq_smul_addHaar volume hLdet0, integral_smul_measure,
+          ENNReal.toReal_ofReal (abs_nonneg _), Complex.real_smul]
+    _ = ((|(LinearMap.det L)⁻¹| : ℝ) : ℂ) * ∫ y, f' y * conj (h' y) := by
+        rw [hf'1.integral_fourier_mul_conj_fourier hf'2 hh'1 hh'2]
+    _ = ((π ^ Module.finrank ℝ E / (|α| ^ Module.finrank ℝ E * |A.det|) : ℝ) : ℂ) *
+        ∫ y, f y * conj (h y) := by
+        rw [hconst]
+        congr 1
+        refine integral_congr_ae (.of_forall fun y ↦ ?_)
+        simp only [hf', hh', map_mul]
+        calc f y * chirp y * (conj (h y) * conj (chirp y))
+            = (chirp y * conj (chirp y)) * (f y * conj (h y)) := by ring
+          _ = f y * conj (h y) := by rw [hmulconj, one_mul]
 
 end MeasureTheory

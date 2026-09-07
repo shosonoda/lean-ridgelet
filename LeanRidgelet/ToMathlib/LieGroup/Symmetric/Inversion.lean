@@ -38,11 +38,13 @@ before any of the Lie theory exists.
 ## Main definitions
 
 * `SymmetricSpace.HasHelgasonInversion`: the inversion formula for a given function, as a
-  proposition about the data.
+  proposition about the data; `SymmetricSpace.HasHelgasonInversionOn` is the same on a set of
+  points, for models carried by a larger ambient type.
 
 ## Main results
 
-* `SymmetricSpace.hasHelgasonInversion_of_spherical`: the inversion formula follows from
+* `SymmetricSpace.hasHelgasonInversion_of_spherical` and
+  `SymmetricSpace.hasHelgasonInversionOn_of_spherical`: the inversion formula follows from
   (i) the identification of the boundary integral with the convolution against the spherical
   function and (ii) the inversion formula for the spherical transform.
 -/
@@ -70,6 +72,22 @@ def HasHelgasonInversion (μ : Measure X) (mua : Measure E) (nu : Measure B) (A 
   ∀ x : X, helgasonInversionIntegral mua nu A rho (helgasonFourier μ A rho f)
     (plancherelDensity W c) x = f x
 
+/-- **The Helgason--Fourier inversion formula on a set of points.** A concrete model may carry the
+symmetric space on a larger ambient type — the Poincaré ball model lives on the whole Euclidean
+space, with the invariant measure concentrated on the ball — and there the composite distance has
+junk values off the space, so the formula is asserted, and true, only at the points `x ∈ s` of the
+space itself. `HasHelgasonInversion` is the case `s = univ`. -/
+def HasHelgasonInversionOn (μ : Measure X) (mua : Measure E) (nu : Measure B) (A : X → B → E)
+    (rho : E) (W : ℝ) (c : E → ℂ) (f : X → ℂ) (s : Set X) : Prop :=
+  ∀ x ∈ s, helgasonInversionIntegral mua nu A rho (helgasonFourier μ A rho f)
+    (plancherelDensity W c) x = f x
+
+theorem hasHelgasonInversionOn_univ (μ : Measure X) (mua : Measure E) (nu : Measure B)
+    (A : X → B → E) (rho : E) (W : ℝ) (c : E → ℂ) (f : X → ℂ) :
+    HasHelgasonInversionOn μ mua nu A rho W c f Set.univ
+      ↔ HasHelgasonInversion μ mua nu A rho W c f := by
+  simp [HasHelgasonInversionOn, HasHelgasonInversion]
+
 theorem hasHelgasonInversion_iff (μ : Measure X) (mua : Measure E) (nu : Measure B)
     (A : X → B → E) (rho : E) (W : ℝ) (c : E → ℂ) (f : X → ℂ) :
     HasHelgasonInversion μ mua nu A rho W c f
@@ -90,6 +108,25 @@ theorem hasHelgasonInversion_iff (μ : Measure X) (mua : Measure E) (nu : Measur
 The proof is then only bookkeeping: the density does not depend on `b`, so it comes out of the
 boundary integral. What the statement buys is the separation of the two inputs, and in particular
 the isolation of the one deep analytic fact. -/
+theorem hasHelgasonInversionOn_of_spherical (μ : Measure X) (mua : Measure E) (nu : Measure B)
+    (A : X → B → E) (rho : E) (W : ℝ) (c : E → ℂ) (f : X → ℂ) (s : Set X) (conv : E → X → ℂ)
+    (hconv : ∀ (lam : E), ∀ x ∈ s,
+      (∫ b : B, helgasonFourier μ A rho f lam b * horosphericalCharacter rho lam (A x b) ∂nu)
+        = conv lam x)
+    (hsph : ∀ x ∈ s,
+      (∫ lam : E, ((plancherelDensity W c lam : ℝ) : ℂ) * conv lam x ∂mua) = f x) :
+    HasHelgasonInversionOn μ mua nu A rho W c f s := by
+  intro x hx
+  rw [← hsph x hx]
+  simp only [helgasonInversionIntegral]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun lam => ?_)
+  change (∫ b : B, helgasonFourier μ A rho f lam b * ((plancherelDensity W c lam : ℝ) : ℂ) *
+      horosphericalCharacter rho lam (A x b) ∂nu)
+    = ((plancherelDensity W c lam : ℝ) : ℂ) * conv lam x
+  rw [← hconv lam x hx, ← integral_const_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun b => ?_)
+  ring
+
 theorem hasHelgasonInversion_of_spherical (μ : Measure X) (mua : Measure E) (nu : Measure B)
     (A : X → B → E) (rho : E) (W : ℝ) (c : E → ℂ) (f : X → ℂ) (conv : E → X → ℂ)
     (hconv : ∀ (lam : E) (x : X),

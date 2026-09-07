@@ -42,7 +42,8 @@ The four pieces of data are all in place.
 * `HyperbolicSpace.boundaryMeasure`: the uniform probability measure on `∂ℍ^m = 𝕊^{m-1}`.
 * `HyperbolicSpace.helgasonFourier`: `f̂(λ,u) = ∫ f(x) P(x,u)^{ϱ - iλ} dμ(x)`.
 * `HyperbolicSpace.HasInversion`: **the Helgason--Fourier inversion formula on `ℍ^m`**, as a
-  proposition.
+  proposition, asserted at the points of the ball (outside the ball it would be false, see the
+  docstring).
 
 ## Main results
 
@@ -157,23 +158,32 @@ theorem helgasonFourier_eq (f : E → ℂ) (lam : ℝ) (u : sphere (0 : E) 1) :
 
 /-- **The Helgason--Fourier inversion formula on real hyperbolic space**, as a proposition:
 
-`f(x) = |W|^{-1} ∫_ℝ ∫_{𝕊^{m-1}} f̂(λ,u) e^{(iλ+ϱ)⟨x,u⟩} |c(λ)|^{-2} du dλ`.
+`f(x) = |W|^{-1} ∫_ℝ ∫_{𝕊^{m-1}} f̂(λ,u) e^{(iλ+ϱ)⟨x,u⟩} |c(λ)|^{-2} du dλ`   for `x` in the ball.
 
 Rank one, so the frequency variable is a real number and `dλ` is Lebesgue measure on `ℝ`. Fixing
 `dλ` to be Lebesgue is deliberate: Helgason's inversion formula is written against a normalization
 of `dλ` that is not Lebesgue measure, and the difference is exactly where the powers of `π` in the
 constant live, so the constant has to be produced by a proof rather than quoted.
 
-This is a statement, not a theorem. Proving it is the next stage; the route is through the Möbius
-action of the ball, the Abel transform, and Harish-Chandra's inversion of the spherical transform,
-and `SymmetricSpace.hasHelgasonInversion_of_spherical` is where those inputs meet. -/
+The formula is asserted at the points of the ball only, through
+`SymmetricSpace.HasHelgasonInversionOn`. The carrier of the model is the whole Euclidean space, and
+outside the ball the composite distance takes junk values that make the formula *false* there for
+every nonzero compactly supported `f`: for `‖x‖ > 1` the Poisson kernel is negative and
+`⟨x,u⟩ = log |P(x,u)| = ⟨x*,u⟩` with `x* = x/‖x‖²` the inversion of `x` in the unit sphere, so the
+right-hand side at `x` is the right-hand side at `x*`, that is `f(x*)`, while `f(x) = 0`; on the
+sphere itself `⟨x,u⟩ = log 0 = 0` for `u ≠ x` and the right-hand side is `f(0)`. Quantifying over
+all of `E` would therefore have made the proposition unprovable, not merely harder.
+
+The route to proving it is through the Möbius action of the ball, the Abel transform, and the
+inversion of the spherical transform; at the origin, and for `m = 3`, the last of these is the
+second-moment form of one-dimensional Fourier inversion applied to the Abel transform. -/
 def HasInversion (W : ℝ) (c : ℝ → ℂ) (f : E → ℂ) : Prop :=
-  SymmetricSpace.HasHelgasonInversion (invariantMeasure E) (volume : Measure ℝ)
-    (boundaryMeasure E) boundaryDistance (rho E) W c f
+  SymmetricSpace.HasHelgasonInversionOn (invariantMeasure E) (volume : Measure ℝ)
+    (boundaryMeasure E) boundaryDistance (rho E) W c f (poincareBall E)
 
 theorem hasInversion_iff (W : ℝ) (c : ℝ → ℂ) (f : E → ℂ) :
     HasInversion W c f
-      ↔ ∀ x : E, (∫ lam : ℝ, (∫ u : sphere (0 : E) 1, helgasonFourier f lam u *
+      ↔ ∀ x ∈ poincareBall E, (∫ lam : ℝ, (∫ u : sphere (0 : E) 1, helgasonFourier f lam u *
           ((SymmetricSpace.plancherelDensity W c lam : ℝ) : ℂ) *
           SymmetricSpace.horosphericalCharacter (rho E) lam (boundaryDistance x u)
         ∂(boundaryMeasure E)) ∂(volume : Measure ℝ)) = f x :=

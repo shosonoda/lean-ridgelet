@@ -103,15 +103,24 @@ theorem one_sub_mul_sq_le_mobiusBracketSq (x a : E) :
   rw [mobiusBracketSq]
   nlinarith [h]
 
-theorem mobiusBracketSq_pos {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) :
-    0 < mobiusBracketSq x a := by
-  have hle : ‖x‖ * ‖a‖ < 1 := by
-    calc ‖x‖ * ‖a‖ ≤ 1 * ‖a‖ := by
-          exact mul_le_mul_of_nonneg_right hx (norm_nonneg a)
-      _ = ‖a‖ := one_mul _
-      _ < 1 := ha
-  have hpos : 0 < (1 - ‖x‖ * ‖a‖) ^ 2 := by positivity
+/-- The bracket is positive as soon as `‖x‖‖a‖ < 1`, an open neighbourhood of the closed ball for
+`‖a‖ < 1`; this is the domain on which every identity of this file, and the differentiability of
+`φ_a`, holds. -/
+theorem mobiusBracketSq_pos_of_mul_lt {x a : E} (h : ‖x‖ * ‖a‖ < 1) : 0 < mobiusBracketSq x a := by
+  have hpos : 0 < (1 - ‖x‖ * ‖a‖) ^ 2 := by
+    have : 0 < 1 - ‖x‖ * ‖a‖ := by linarith
+    positivity
   exact lt_of_lt_of_le hpos (one_sub_mul_sq_le_mobiusBracketSq x a)
+
+omit [InnerProductSpace ℝ E] in
+theorem norm_mul_norm_lt_one {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) : ‖x‖ * ‖a‖ < 1 :=
+  calc ‖x‖ * ‖a‖ ≤ 1 * ‖a‖ := mul_le_mul_of_nonneg_right hx (norm_nonneg a)
+    _ = ‖a‖ := one_mul _
+    _ < 1 := ha
+
+theorem mobiusBracketSq_pos {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) :
+    0 < mobiusBracketSq x a :=
+  mobiusBracketSq_pos_of_mul_lt (norm_mul_norm_lt_one hx ha)
 
 theorem mobiusBracketSq_ne_zero {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) :
     mobiusBracketSq x a ≠ 0 :=
@@ -185,22 +194,27 @@ theorem norm_sq_mobiusNum (a x : E) :
 
 /-! ## The ball and the boundary are preserved -/
 
-theorem norm_sq_mobius {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) :
+theorem norm_sq_mobius_of_ne {x a : E} (hB : mobiusBracketSq x a ≠ 0) :
     ‖mobius a x‖ ^ 2 = ‖x - a‖ ^ 2 / mobiusBracketSq x a := by
-  have hB : (0 : ℝ) < mobiusBracketSq x a := mobiusBracketSq_pos hx ha
-  have hB' : mobiusBracketSq x a ≠ 0 := ne_of_gt hB
   rw [mobius, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, norm_sq_mobiusNum]
   field_simp
 
+theorem norm_sq_mobius {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) :
+    ‖mobius a x‖ ^ 2 = ‖x - a‖ ^ 2 / mobiusBracketSq x a :=
+  norm_sq_mobius_of_ne (mobiusBracketSq_ne_zero hx ha)
+
 /-- `1 - ‖φ_a(x)‖² = (1-‖a‖²)(1-‖x‖²)/[x,a]²`: the identity from which both the preservation of the
 ball and the transformation law of the Poisson kernel follow. -/
-theorem one_sub_norm_sq_mobius {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) :
+theorem one_sub_norm_sq_mobius_of_ne {x a : E} (hB : mobiusBracketSq x a ≠ 0) :
     1 - ‖mobius a x‖ ^ 2 = (1 - ‖a‖ ^ 2) * (1 - ‖x‖ ^ 2) / mobiusBracketSq x a := by
-  have hB : (0 : ℝ) < mobiusBracketSq x a := mobiusBracketSq_pos hx ha
   have hxa : ‖x - a‖ ^ 2 = ‖x‖ ^ 2 - 2 * (inner ℝ x a : ℝ) + ‖a‖ ^ 2 := norm_sub_sq_real x a
-  rw [norm_sq_mobius hx ha]
-  rw [eq_div_iff (ne_of_gt hB), sub_mul, div_mul_cancel₀ _ (ne_of_gt hB), mobiusBracketSq, hxa]
+  rw [norm_sq_mobius_of_ne hB]
+  rw [eq_div_iff hB, sub_mul, div_mul_cancel₀ _ hB, mobiusBracketSq, hxa]
   ring
+
+theorem one_sub_norm_sq_mobius {x a : E} (hx : ‖x‖ ≤ 1) (ha : ‖a‖ < 1) :
+    1 - ‖mobius a x‖ ^ 2 = (1 - ‖a‖ ^ 2) * (1 - ‖x‖ ^ 2) / mobiusBracketSq x a :=
+  one_sub_norm_sq_mobius_of_ne (mobiusBracketSq_ne_zero hx ha)
 
 /-- The Möbius transformation maps the open ball into itself. -/
 theorem norm_mobius_lt_one {x a : E} (hx : ‖x‖ < 1) (ha : ‖a‖ < 1) : ‖mobius a x‖ < 1 := by
@@ -232,13 +246,10 @@ theorem norm_mobius_eq_one {u a : E} (hu : ‖u‖ = 1) (ha : ‖a‖ < 1) : ‖
 The distortion depends on the two points only through the two brackets, which is conformality: in
 the limit `y → x` it says the derivative of `φ_a` at `x` is `(1-‖a‖²)/[x,a]²` times a linear
 isometry. That is what a later file will read the Jacobian of the invariant measure off. -/
-theorem norm_sq_mobius_sub {x y a : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 1) (ha : ‖a‖ < 1) :
+theorem norm_sq_mobius_sub_of_ne {x y a : E} (hBx' : mobiusBracketSq x a ≠ 0)
+    (hBy' : mobiusBracketSq y a ≠ 0) :
     ‖mobius a x - mobius a y‖ ^ 2
       = (1 - ‖a‖ ^ 2) ^ 2 * ‖x - y‖ ^ 2 / (mobiusBracketSq x a * mobiusBracketSq y a) := by
-  have hBx : (0 : ℝ) < mobiusBracketSq x a := mobiusBracketSq_pos hx ha
-  have hBy : (0 : ℝ) < mobiusBracketSq y a := mobiusBracketSq_pos hy ha
-  have hBx' : mobiusBracketSq x a ≠ 0 := ne_of_gt hBx
-  have hBy' : mobiusBracketSq y a ≠ 0 := ne_of_gt hBy
   -- the two numerators, put over the common denominator `[x,a]²[y,a]²`
   have hcomb : ‖mobiusBracketSq y a • mobiusNum a x - mobiusBracketSq x a • mobiusNum a y‖ ^ 2
       = mobiusBracketSq x a * mobiusBracketSq y a * ((1 - ‖a‖ ^ 2) ^ 2 * ‖x - y‖ ^ 2) := by
@@ -258,6 +269,11 @@ theorem norm_sq_mobius_sub {x y a : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 1)
     field_simp
   rw [hx1, hy1, ← smul_sub, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hcomb]
   field_simp
+
+theorem norm_sq_mobius_sub {x y a : E} (hx : ‖x‖ ≤ 1) (hy : ‖y‖ ≤ 1) (ha : ‖a‖ < 1) :
+    ‖mobius a x - mobius a y‖ ^ 2
+      = (1 - ‖a‖ ^ 2) ^ 2 * ‖x - y‖ ^ 2 / (mobiusBracketSq x a * mobiusBracketSq y a) :=
+  norm_sq_mobius_sub_of_ne (mobiusBracketSq_ne_zero hx ha) (mobiusBracketSq_ne_zero hy ha)
 
 /-! ## The cocycle -/
 
