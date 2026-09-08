@@ -1,0 +1,394 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for the Lean Ridgelet formalization.
+# Standard: https://github.com/mathlib-initiative/formalization.yaml
+# The status counts below are re-derived from `./scripts/audit-assumptions.sh`; the audit
+# allowlist in `audit/Assumptions.lean` is the machine-checked source of truth.
+
+version: "v0.4"
+
+project:
+  name: "Lean Ridgelet"
+  description: >-
+    Lean 4 / Mathlib formalization of integral representations of neural networks and of the
+    ridgelet transforms that recover their coefficient functions. Four theory tracks are covered:
+    the L2 theory (bounded synthesis and ridgelet operators on weighted Hilbert spaces,
+    reconstruction, adjoints, the null space and the minimum-norm general solution, with
+    Gaussian, tanh and ReLU realized in weighted function spaces); the L1 theory (admissibility
+    and reconstruction for unbounded activations, the Radon transform and filtered
+    backprojection, the structure theorem for admissible pairs and ReLU universality, with no
+    proof placeholder); the Fourier-slice method (a common derivation of ridgelet transforms with
+    instances on Euclidean and finite-field inputs, group convolution, Stiefel and similitude
+    parameter groups, symmetric spaces and the d-plane transform, including the unconditional
+    Helgason--Fourier inversion on three-dimensional real hyperbolic space); and the
+    harmonic-analysis/Schur method (equivariant integral operators, Schur's lemma for unitary
+    representations, the adjoint reconstruction route, affine, deep, group-convolutional and
+    quadratic-form architectures, the latter with an explicit reconstruction constant at a fixed
+    shape matrix). General analytic, measure-theoretic and representation-theoretic results are
+    staged for Mathlib under `LeanRidgelet/ToMathlib/`.
+  authors:
+    - "Sho Sonoda"
+  responsible_maintainers:
+    - "Sho Sonoda"
+  license: "Apache-2.0"
+  homepage: "https://github.com/shosonoda/lean-ridgelet"
+  documentation: "https://shosonoda.github.io/lean-ridgelet/blueprint/html-multi/"
+
+sources:
+  - title: "Ghosts in Neural Networks: Existence, Structure and Role of Infinite-Dimensional Null Space"
+    authors: ["Sho Sonoda", "Isao Ishikawa", "Masahiro Ikeda"]
+    id: "arXiv:2106.04770v2"
+    type: "article"
+    location: "Chapters 2--5 (L2 theory: Propositions 1--2, Theorems 1--5, Lemmas 1--2, Corollary 1)"
+    relationship: "formalizes"
+    note: >-
+      The L2 track. Theorem numbering in the Lean roadmap `LeanRidgelet/OverviewL2.lean` follows
+      this version. Four named results of the later chapters (encoding and perturbative readout,
+      normalized finite-width approximation, discretizable null elements, exact finite null
+      relations) are stated with `sorry` and tracked by the assumption audit.
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "Neural Network with Unbounded Activation Functions is Universal Approximator"
+    authors: ["Sho Sonoda", "Noboru Murata"]
+    id: "arXiv:1505.03654v2"
+    type: "article"
+    location: "Whole article (Applied and Computational Harmonic Analysis 43(2):233--268, 2017)"
+    relationship: "formalizes"
+    note: >-
+      The L1 track. The implemented function-level results (reconstruction formulas in L1, L2
+      and Radon forms, Plancherel and Parseval relations, the structure theorem for admissible
+      pairs, truncated-power admissible pairs, ReLU universality) are proved; the article's full
+      distributional scope is outside this pass.
+    license: "arXiv nonexclusive-distrib/1.0"
+    author_endorsement: "participated"
+  - title: "A unified Fourier slice method to derive ridgelet transform for a variety of depth-2 neural networks"
+    authors: ["Sho Sonoda", "Isao Ishikawa", "Masahiro Ikeda"]
+    id: "arXiv:2402.15984v2"
+    type: "article"
+    location: "Sections 2--7 (Journal of Statistical Planning and Inference, 2024)"
+    relationship: "formalizes"
+    note: >-
+      The Fourier-slice track. Symmetric-space reconstruction (Section 5, Case III) takes the
+      Helgason--Fourier inversion formula as an explicit hypothesis; it is discharged for
+      three-dimensional real hyperbolic space. The SVD Jacobian of Lemma C.3 and the inversion
+      formulas on real hyperbolic space (dimension other than three) and on the space of positive
+      definite matrices are named `sorry` targets outside the dependencies of the main results.
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "Deep Ridgelet Transform and Unified Universality Theorem for Deep and Shallow Joint-Group-Equivariant Machines"
+    authors: ["Sho Sonoda", "Yuka Hashimoto", "Isao Ishikawa", "Masahiro Ikeda"]
+    id: "arXiv:2405.13682v5"
+    type: "article"
+    location: "Sections 2--7 and Appendices A--E (ICML 2025)"
+    relationship: "formalizes"
+    note: >-
+      The harmonic-analysis/Schur track. No proof placeholder remains. The Section 7
+      quadratic-form endpoint with an activation fixed in advance is stated at a fixed shape
+      matrix; the full-affine-parameter form was withdrawn because the analysis transform has
+      infinite parameter energy there (see `fidelity`).
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+  - title: "Groups and Geometric Analysis"
+    authors: ["Sigurdur Helgason"]
+    id: "AMS Mathematical Surveys and Monographs 83"
+    type: "book"
+    location: "Ch. II (Abel transform, spherical inversion), Ch. III (Helgason--Fourier inversion)"
+    relationship: "background"
+    note: "Reference text for the hyperbolic-space inversion; constants are derived, not copied."
+    author_endorsement: "n/a"
+  - title: "Geometric Analysis on Symmetric Spaces"
+    authors: ["Sigurdur Helgason"]
+    id: "AMS Mathematical Surveys and Monographs 39"
+    type: "book"
+    location: "Introduction, Theorems 4.2 and 4.5 (Poincaré disc)"
+    relationship: "background"
+    author_endorsement: "n/a"
+  - title: "Integral Geometry and Radon Transforms"
+    authors: ["Sigurdur Helgason"]
+    type: "book"
+    relationship: "background"
+    note: "Radon and d-plane transform background for the L1 and Fourier-slice tracks."
+    author_endorsement: "n/a"
+  - title: "Harmonic Analysis on Symmetric Spaces---Higher Rank Spaces, Positive Definite Matrix Space and Generalizations"
+    authors: ["Audrey Terras"]
+    type: "book"
+    location: "Theorem 1.3.1 (Helgason--Fourier transform on the positive definite matrix space)"
+    relationship: "background"
+    note: "The coordinates of the positive-definite-matrix model follow this text."
+    author_endorsement: "n/a"
+  - title: "A Course in Abstract Harmonic Analysis"
+    authors: ["Gerald B. Folland"]
+    type: "book"
+    location: "Theorem 4.44, Lemmas 6.28--6.30 (induced representations, Mackey machine)"
+    relationship: "background"
+    author_endorsement: "n/a"
+  - title: "A Primer on Coorbit Theory -- From Basics to Recent Developments"
+    authors: ["Eirik Berge"]
+    id: "arXiv:2101.05232v1"
+    type: "article"
+    relationship: "background"
+    note: "The adjoint (coorbit) route to a nonzero reconstruction constant follows this exposition."
+    author_endorsement: "n/a"
+  - title: "On the Blaschke-Petkantschin Formula and Drury's Identity"
+    authors: ["Boris Rubin"]
+    id: "arXiv:1801.09113v2"
+    type: "article"
+    relationship: "background"
+    note: "d-plane transform background."
+    author_endorsement: "n/a"
+  - title: "Unitarization and Inversion Formulae for the Radon Transform between Dual Pairs"
+    authors: ["Giovanni S. Alberti", "Francesca Bartolucci", "Filippo De Mari", "Ernesto De Vito"]
+    id: "arXiv:1810.12809v1"
+    type: "article"
+    relationship: "background"
+    note: "Dual-pair Radon transform background for the Fourier-slice track."
+    author_endorsement: "n/a"
+
+related_formalizations: []
+
+classification:
+  arxiv: ["math.FA", "cs.LG", "math.RT", "stat.ML"]
+  msc2020: ["68T07", "42C40", "44A12", "43A85", "46F12", "22D10"]
+
+status:
+  scope: >-
+    Function-level statements of the four articles, in Lean 4 with Mathlib, with every result
+    stated on explicit function spaces, parameter measures and Fourier normalizations. Seven
+    named theorems are stated with `sorry` and listed in `audit/Assumptions.lean`; nothing else
+    depends on them. The audit rejects unlisted uses of `sorryAx`, project axioms, and unreviewed
+    proposition-valued fields in project structures and typeclasses. Training algorithms and
+    numerics are out of scope.
+  sorry_count: 7
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound", "sorryAx (only through the seven named placeholders)"]
+  main_results:
+    - declaration: "LeanRidgelet.l2_theorem_two_reconstruction"
+      file: "LeanRidgelet/OverviewL2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.l2_theorem_three_null_space_and_general_solution"
+      file: "LeanRidgelet/OverviewL2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.unitaryMoorePenroseInverse_unique_minimal"
+      file: "LeanRidgelet/Operator/UnitarySynthesis.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.l1_reconstruction_formula"
+      file: "LeanRidgelet/L1/Reconstruction.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.l1_structure_theorem_admissible_pairs"
+      file: "LeanRidgelet/L1/StructureTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.l1_relu_network_universal_approximation"
+      file: "LeanRidgelet/L1/BumpRidgelet.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.fs_reconstruction_of_inversion"
+      file: "LeanRidgelet/FS/Scheme.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.fs_reconstruction_euclidean"
+      file: "LeanRidgelet/FS/Euclidean.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.fs_hyperbolic_reconstruction_of_finrank_eq_three"
+      file: "LeanRidgelet/FS/Hyperbolic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.ha_reconstruction_formula"
+      file: "LeanRidgelet/HA/Reconstruction.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.ha_adjoint_reconstruction_of_ne_zero"
+      file: "LeanRidgelet/HA/AdjointReconstruction.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.deepRidgelet_reconstruction_formula"
+      file: "LeanRidgelet/HA/Deep.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.groupConvolutional_reconstruction"
+      file: "LeanRidgelet/HA/GroupConvolution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+    - declaration: "LeanRidgelet.quadratic_fixedShape_reconstruction"
+      file: "LeanRidgelet/HA/QuadraticFixedShape.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      literature_dependencies: []
+  unfinished_targets:
+    - declaration: "LeanRidgelet.l2_theorem_four_encoding_and_perturbative_readout"
+      file: "LeanRidgelet/OverviewL2.lean"
+    - declaration: "LeanRidgelet.l2_theorem_five_normalized_finite_width_approximation"
+      file: "LeanRidgelet/OverviewL2.lean"
+    - declaration: "LeanRidgelet.l2_corollary_one_discretizable_ridgelet_null_elements"
+      file: "LeanRidgelet/OverviewL2.lean"
+    - declaration: "LeanRidgelet.l2_proposition_two_exact_finite_null_relations"
+      file: "LeanRidgelet/OverviewL2.lean"
+    - declaration: "LeanRidgelet.fs_svdJacobian"
+      file: "LeanRidgelet/FS/Targets.lean"
+    - declaration: "LeanRidgelet.fs_hyperbolicHelgasonInversion"
+      file: "LeanRidgelet/FS/Targets.lean"
+      note: "Narrowed to dimension other than three; dimension three is proved."
+    - declaration: "LeanRidgelet.fs_spdHelgasonInversion"
+      file: "LeanRidgelet/FS/Targets.lean"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5", "claude-fable-5-1"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Author-directed agentic sessions in Claude Code (desktop app and CLI), with parallel
+        subagents in git worktrees for independent tracks. The repository carries an agent guide
+        (formalization and documentation policy), a machine-checked assumption audit
+        (`scripts/audit-assumptions.sh`, `audit/Assumptions.lean`) that gates every change, and a
+        Verso Blueprint whose nodes link informal statements to the Lean declarations. The author
+        sets the mathematical scope, chooses statements and deviations, and reviews the notes and
+        Blueprint prose; the agents write and check the Lean proofs.
+      cost:
+        wall_time: "about 8 weeks (2026-07-16 to 2026-09-08 for the four tracks)"
+        spend_usd: "subscription-based usage, not itemized"
+        hardware: "API-only agents; Lean builds on the author's workstation and GitHub Actions"
+      prompting_notes: >-
+        Tasks are given per article section or per named theorem, with the source PDF as the
+        authority for statements and constants. Unproved analytic facts must be stated as named
+        theorems with `sorry` and registered in the audit allowlist, never hidden in structure or
+        typeclass fields. Constants are derived from the repository's own normalizations rather
+        than copied from the literature.
+  spend_usd: "subscription-based usage, not itemized"
+  notes: >-
+    Work proceeds in short verified increments: draft in a scratch module, build, move into the
+    target file, run the audit and the Blueprint build, commit. Negative findings are recorded
+    too; for instance, the full-affine-parameter admissibility statement of the quadratic-form
+    network was found to have infinite analysis energy and was restated at a fixed shape matrix.
+
+fidelity:
+  divergences: >-
+    Each affected module has a "Deviations from the article" section in its docstring, restated
+    in the Blueprint overview node. The main ones: (1) two Fourier normalizations coexist, the
+    articles' angular convention and Mathlib's, and the factor (2pi)^(-1) is the Jacobian of the
+    frequency rescaling; (2) the L2 Hilbert-space theory uses transported coordinates, and the
+    identification of the Fourier--dilation transform on the full completion is separate work;
+    (3) in the L1 theory the backprojection filter normalization, the truncated-power definition
+    and several sufficient conditions are sharpened or made explicit (e.g. Corollary 5.5 becomes
+    an equivalence); (4) in the Fourier-slice method the domain-dependent normalization is moved
+    into the inversion density of the ansatz, so the pairing is domain independent, and the
+    symmetric-space reconstruction takes the inversion formula as an explicit hypothesis, with
+    the hyperbolic inversion asserted only on the ball (off the ball the stated identity is
+    false); (5) in the harmonic-analysis method the affine and quadratic parameter measures are
+    made explicit, the comparison with the classical transforms is at homogeneity index 0, the
+    Appendix D square-integrability route is shown to force a zero Schur scalar and is replaced
+    by the adjoint route and an intermediate Sobolev-type coefficient space, and the Section 7
+    endpoint with a fixed activation is stated at a fixed shape matrix with parameters the center
+    and the level, because the full-affine-parameter analysis transform has infinite energy.
+
+review:
+  status: "self-assessed"
+  reviewers: ["Sho Sonoda"]
+  notes: >-
+    The formalization is directed and reviewed by the first author of the four source articles,
+    so self-assessment coincides with source-author review. Mechanical checks run on every
+    change: the assumption audit (allowlisted `sorry` roots, kernel axioms, proposition-valued
+    fields), the full Lean build, and the Blueprint build; the audit also runs in GitHub Actions.
+    No independent peer review of the formalization has taken place.
+
+alignment:
+  namespace: "LeanRidgelet"
+  overview_modules:
+    - track: "L2 theory"
+      module: "LeanRidgelet/OverviewL2.lean"
+      blueprint: "https://shosonoda.github.io/lean-ridgelet/blueprint/html-multi/l2/overview/"
+    - track: "L1 theory"
+      module: "LeanRidgelet/OverviewL1.lean"
+      blueprint: "https://shosonoda.github.io/lean-ridgelet/blueprint/html-multi/l1/overview-l1/"
+    - track: "Fourier-slice method"
+      module: "LeanRidgelet/OverviewFS.lean"
+      blueprint: "https://shosonoda.github.io/lean-ridgelet/blueprint/html-multi/fs/overview-fs/"
+    - track: "Harmonic-analysis/Schur method"
+      module: "LeanRidgelet/OverviewHA.lean"
+      blueprint: "https://shosonoda.github.io/lean-ridgelet/blueprint/html-multi/ha/overview-ha/"
+  statements:
+    - source: "arXiv:2106.04770v2, Theorem 1 (bounded synthesis)"
+      lean: "LeanRidgelet.l2_theorem_one_bounded_synthesis"
+      module: "LeanRidgelet/OverviewL2.lean"
+      status: "proved"
+    - source: "arXiv:2106.04770v2, Theorem 2 (reconstruction)"
+      lean: "LeanRidgelet.l2_theorem_two_reconstruction"
+      module: "LeanRidgelet/OverviewL2.lean"
+      status: "proved"
+    - source: "arXiv:2106.04770v2, Theorem 3 (null space and general solution)"
+      lean: "LeanRidgelet.l2_theorem_three_null_space_and_general_solution"
+      module: "LeanRidgelet/OverviewL2.lean"
+      status: "proved"
+    - source: "arXiv:2106.04770v2, Theorems 4--5, Corollary 1, Proposition 2"
+      lean: "LeanRidgelet.l2_theorem_four_encoding_and_perturbative_readout, l2_theorem_five_normalized_finite_width_approximation, l2_corollary_one_discretizable_ridgelet_null_elements, l2_proposition_two_exact_finite_null_relations"
+      module: "LeanRidgelet/OverviewL2.lean"
+      status: "in-progress"
+      note: "Stated with `sorry`; registered in the assumption audit."
+    - source: "arXiv:1505.03654v2, reconstruction formulas (L1, L2 and Radon forms)"
+      lean: "LeanRidgelet.l1_reconstruction_formula, l1_reconstruction_formula_L2, l1_reconstruction_formula_radon"
+      module: "LeanRidgelet/L1/{Reconstruction,ReconstructionL2,Radon}.lean"
+      status: "proved"
+    - source: "arXiv:1505.03654v2, structure theorem for admissible pairs"
+      lean: "LeanRidgelet.l1_structure_theorem_admissible_pairs"
+      module: "LeanRidgelet/L1/StructureTheorem.lean"
+      status: "proved"
+    - source: "arXiv:1505.03654v2, ReLU universal approximation"
+      lean: "LeanRidgelet.l1_relu_network_universal_approximation"
+      module: "LeanRidgelet/L1/BumpRidgelet.lean"
+      status: "proved"
+    - source: "arXiv:2402.15984v2, Sections 2--3 (Fourier slice scheme and reconstruction)"
+      lean: "LeanRidgelet.fs_slice_of_inversion, fs_reconstruction_of_inversion, fs_reconstruction_euclidean"
+      module: "LeanRidgelet/FS/{Scheme,Euclidean}.lean"
+      status: "proved"
+    - source: "arXiv:2402.15984v2, Section 5 Case III (symmetric spaces)"
+      lean: "LeanRidgelet.fs_symmetric_reconstruction_of_inversion, fs_hyperbolic_reconstruction_of_finrank_eq_three"
+      module: "LeanRidgelet/FS/{Symmetric,Hyperbolic}.lean"
+      status: "proved"
+      note: "General symmetric spaces are conditional on the inversion formula; real hyperbolic 3-space is unconditional."
+    - source: "arXiv:2402.15984v2, Section 6 (d-plane transform) and Section 7"
+      lean: "LeanRidgelet.fs_dPlaneInversion, fs_radon_reconstruction_codim_one, fs_fourierFormula_irieFunahashi"
+      module: "LeanRidgelet/FS/DPlane/{Stiefel,CodimOne}.lean, LeanRidgelet/FS/Euclidean.lean"
+      status: "proved"
+    - source: "arXiv:2402.15984v2, Lemma C.3 (SVD Jacobian); Helgason--Fourier inversion on H^m (m != 3) and P_m"
+      lean: "LeanRidgelet.fs_svdJacobian, fs_hyperbolicHelgasonInversion, fs_spdHelgasonInversion"
+      module: "LeanRidgelet/FS/Targets.lean"
+      status: "in-progress"
+      note: "Stated with `sorry`; outside the dependencies of the main results."
+    - source: "arXiv:2405.13682v5, Theorem 2.4 (Schur's lemma) and Theorem 3.10 (reconstruction)"
+      lean: "LeanRidgelet.ha_reconstruction_formula, ha_adjoint_reconstruction_of_ne_zero"
+      module: "LeanRidgelet/HA/{Reconstruction,AdjointReconstruction}.lean"
+      status: "proved"
+    - source: "arXiv:2405.13682v5, Theorem 2.5 / Appendix E (affine irreducibility)"
+      lean: "LeanRidgelet.affineDataLpUnitaryRepresentation_isTopologicallyIrreducible"
+      module: "LeanRidgelet/HA/AffineMackey.lean"
+      status: "proved"
+    - source: "arXiv:2405.13682v5, Corollary 4.1 (deep) and Theorem 6.1 (group convolution)"
+      lean: "LeanRidgelet.deepRidgelet_reconstruction_formula, groupConvolutional_reconstruction"
+      module: "LeanRidgelet/HA/{Deep,GroupConvolution}.lean"
+      status: "proved"
+    - source: "arXiv:2405.13682v5, Section 7 (quadratic-form network)"
+      lean: "LeanRidgelet.quadratic_reconstruction_adjoint, quadratic_fixedShape_reconstruction"
+      module: "LeanRidgelet/HA/{QuadraticNonzero,QuadraticFixedShape}.lean"
+      status: "proved"
+      note: "The fixed-activation endpoint is stated at a fixed shape matrix; see fidelity."
+
+acknowledgements: >-
+  Built on Mathlib and documented with Verso Blueprint. Proofs were written with Claude Code
+  agents (Claude Opus 5 and Claude Fable 5.1) under the author's direction.

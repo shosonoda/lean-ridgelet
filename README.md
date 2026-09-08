@@ -224,6 +224,7 @@ to this project.
 - `LeanRidgeletBlueprint/`: Verso Blueprint chapters
 - `audit/`: machine-checked assumption audit
 - `scripts/`: build and audit commands
+- `formalization.yaml`: project metadata in the [formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) self-reporting standard (sources, main results, placeholder counts, fidelity, review status)
 
 Generated build and documentation trees are ignored by Git. GitHub Pages builds the Blueprint in
 Actions and deploys it as an artifact.
